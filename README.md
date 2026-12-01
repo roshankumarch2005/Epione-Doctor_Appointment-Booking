@@ -1,6 +1,6 @@
 # Epione - Doctor Appointment Web App
 
-**Epione** is a full-stack web application designed to make healthcare more accessible by simplifying the process of booking doctor appointments. It offers three levels of login: **Patient**, **Doctor**, and **Admin**, each with distinct features tailored to their roles. The app integrates **online payment gateways (Stripe and Razorpay)** to facilitate seamless and secure payments. Built using the **MERN stack** (MongoDB, Express.js, React.js, and Node.js), Epione provides an efficient, user-friendly experience for both patients and healthcare providers.
+**Epione** is a full-stack web application designed to make healthcare more accessible by simplifying the process of booking doctor appointments. It offers three levels of login: **Patient**, **Doctor**, and **Admin**, each with distinct features tailored to their roles. The app integrates **Razorpay** alongside cash payments for seamless appointment checkout. Built using the **MERN stack** (MongoDB, Express.js, React.js, and Node.js), Epione provides an efficient, user-friendly experience for both patients and healthcare providers.
 
 ## 🛠️ Tech Stack
 
@@ -17,7 +17,7 @@
 - **Patient Login**: 
   - Patients can sign up, log in, and book appointments with doctors.
   - Manage appointments (view, cancel, or reschedule).
-  - Secure online payment options available (cash, Stripe, Razorpay).
+  - Secure payment options available (cash or Razorpay).
   - User profile with editable information (name, email, address, gender, birthday, profile picture).
 
 - **Doctor Login**:
@@ -66,7 +66,7 @@
 - Displays detailed information about the selected doctor:
   - **Profile picture, qualification, experience**, and a brief description.
   - **Appointment booking form**: Choose date, time, and payment method.
-  - Online payment options: **Cash, Stripe, or Razorpay**.
+  - Payment options: **Cash or Razorpay**.
   - **Related doctors** section at the bottom.
 - Users need to **create an account or log in** before booking an appointment.
 

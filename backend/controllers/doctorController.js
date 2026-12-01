@@ -10,15 +10,21 @@ const loginDoctor = async (req, res) => {
     const user = await doctorModel.findOne({ email });
 
     if (!user) {
-      return res.status(401).json({ success: false, message: "Invalid credentials" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid credentials" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: "Invalid credentials" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid credentials" });
     }
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
     res.json({ success: true, token });
   } catch (error) {
     console.error(error);
@@ -38,7 +44,7 @@ const appointmentsDoctor = async (req, res) => {
   }
 };
 
-// Cancel appointment
+// Cancel appointment and release booked slot
 const appointmentCancel = async (req, res) => {
   try {
     const docId = req.user.id;
@@ -46,10 +52,20 @@ const appointmentCancel = async (req, res) => {
 
     const appointment = await appointmentModel.findById(appointmentId);
     if (!appointment || appointment.docId.toString() !== docId) {
-      return res.status(403).json({ success: false, message: "Invalid doctor or appointment" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Invalid doctor or appointment" });
+    }
+
+    if (appointment.cancelled) {
+      return res.json({ success: false, message: "Appointment already cancelled" });
     }
 
     await appointmentModel.findByIdAndUpdate(appointmentId, { cancelled: true });
+    await doctorModel.findByIdAndUpdate(docId, {
+      $pull: { [`slots_booked.${appointment.slotDate}`]: appointment.slotTime },
+    });
+
     res.json({ success: true, message: "Appointment Cancelled" });
   } catch (error) {
     console.error(error);
@@ -65,7 +81,9 @@ const appointmentComplete = async (req, res) => {
 
     const appointment = await appointmentModel.findById(appointmentId);
     if (!appointment || appointment.docId.toString() !== docId) {
-      return res.status(403).json({ success: false, message: "Invalid doctor or appointment" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Invalid doctor or appointment" });
     }
 
     await appointmentModel.findByIdAndUpdate(appointmentId, { isCompleted: true });
@@ -87,19 +105,23 @@ const doctorList = async (req, res) => {
   }
 };
 
-// Toggle doctor's availability
-  const changeAvailability = async (req, res) => {
+// Toggle doctor's availability (scoped to authenticated doctor when invoked via doctor route)
+const changeAvailability = async (req, res) => {
   try {
-    const { docId } = req.body;
+    const docId = req.user?.id || req.body?.docId;
 
     if (!docId) {
-      return res.status(400).json({ success: false, message: "Doctor ID missing" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Doctor ID missing" });
     }
 
     const doctor = await doctorModel.findById(docId);
 
     if (!doctor) {
-      return res.status(404).json({ success: false, message: "Doctor not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Doctor not found" });
     }
 
     doctor.available = !doctor.available;
@@ -111,7 +133,6 @@ const doctorList = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-
 
 // Get doctor's profile
 const doctorProfile = async (req, res) => {
@@ -129,13 +150,13 @@ const doctorProfile = async (req, res) => {
 const updateDoctorProfile = async (req, res) => {
   try {
     const docId = req.user.id;
-    const { fees, address, available, about } = req.body; // ✅ include `about`
+    const { fees, address, available, about } = req.body;
 
     await doctorModel.findByIdAndUpdate(docId, {
       fees,
       address,
       available,
-      about, // ✅ update `about`
+      about,
     });
 
     res.json({ success: true, message: "Profile Updated" });
@@ -144,7 +165,6 @@ const updateDoctorProfile = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-
 
 // Get dashboard data
 const doctorDashboard = async (req, res) => {
@@ -164,7 +184,7 @@ const doctorDashboard = async (req, res) => {
       earnings,
       appointments: appointments.length,
       patients: patientSet.size,
-      latestAppointments: appointments.reverse().slice(0, 5),
+      latestAppointments: [...appointments].reverse().slice(0, 5),
     };
 
     res.json({ success: true, dashData });

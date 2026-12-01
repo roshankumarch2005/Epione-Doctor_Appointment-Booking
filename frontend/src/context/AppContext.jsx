@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import axios from 'axios'
 
@@ -12,7 +12,7 @@ const AppContextProvider = (props) => {
     const [token, setToken] = useState(localStorage.getItem('token') || '')
     const [userData, setUserData] = useState(false)
 
-    const getDoctorsData = async () => {
+    const getDoctorsData = useCallback(async () => {
         try {
             const { data } = await axios.get(backendUrl + '/api/doctor/list')
             if (data.success) {
@@ -24,9 +24,9 @@ const AppContextProvider = (props) => {
             console.log(error)
             toast.error(error.message)
         }
-    }
+    }, [backendUrl])
 
-    const loadUserProfileData = async () => {
+    const loadUserProfileData = useCallback(async () => {
         try {
             const { data } = await axios.get(backendUrl + '/api/user/get-profile', {
                 headers: { token }
@@ -47,17 +47,17 @@ const AppContextProvider = (props) => {
             console.log(error)
             toast.error(error.message)
         }
-    }
+    }, [backendUrl, token])
 
     useEffect(() => {
         getDoctorsData()
-    }, [])
+    }, [getDoctorsData])
 
     useEffect(() => {
         if (token) {
             loadUserProfileData()
         }
-    }, [token])
+    }, [token, loadUserProfileData])
 
     const value = {
         doctors, getDoctorsData,

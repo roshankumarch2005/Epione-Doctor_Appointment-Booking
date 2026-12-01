@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppContext } from './context/AppContext'
 import { assets } from './assets/assets'
@@ -17,15 +17,14 @@ const Appointment = () => {
   const [slotIndex, setSlotIndex] = useState(0)
   const [slotTime, setSlotTime] = useState('')
 
-  const fetchDocInfo = async () => {
+  const fetchDocInfo = useCallback(async () => {
     const doc = doctors.find((doc) => doc._id === docId)
     if (doc) {
-      // Ensure slots_booked is always at least an empty object
       setDocInfo({ ...doc, slots_booked: doc.slots_booked || {} })
     }
-  }
+  }, [doctors, docId])
 
-  const getAvailableSlots = () => {
+  const getAvailableSlots = useCallback(() => {
     if (!docInfo) return
     setDocSlots([])
 
@@ -58,11 +57,11 @@ const Appointment = () => {
         const month = currentDate.getMonth() + 1
         const year = currentDate.getFullYear()
         const slotDate = `${day}_${month}_${year}`
-        const slotTime = formattedTime
+        const currentSlotTime = formattedTime
 
         const isSlotAvailable =
           !docInfo?.slots_booked?.[slotDate] ||
-          !docInfo.slots_booked[slotDate].includes(slotTime)
+          !docInfo.slots_booked[slotDate].includes(currentSlotTime)
 
         if (isSlotAvailable) {
           timeSlots.push({
@@ -76,26 +75,32 @@ const Appointment = () => {
 
       setDocSlots((prev) => [...prev, timeSlots])
     }
-  }
+  }, [docInfo])
 
   const bookAppointment = async () => {
-
     if (!token) {
       toast.warning('Login to book appointment')
       return navigate('/login')
     }
 
-    const date = docSlots[slotIndex][0].datetime
-  
-    let day = date.getDate()
-    let month = date.getMonth() + 1
-    let year = date.getFullYear()
+    if (!docSlots[slotIndex]?.length || !slotTime) {
+      return toast.warning('Please select an available time slot')
+    }
 
-    const slotDate = day + "_" + month + "_" + year
+    const date = docSlots[slotIndex][0].datetime
+
+    const day = date.getDate()
+    const month = date.getMonth() + 1
+    const year = date.getFullYear()
+
+    const slotDate = `${day}_${month}_${year}`
 
     try {
-
-      const { data } = await axios.post(backendUrl + '/api/user/book-appointment', { docId, slotDate, slotTime }, { headers: { token } })
+      const { data } = await axios.post(
+        backendUrl + '/api/user/book-appointment',
+        { docId, slotDate, slotTime },
+        { headers: { token } }
+      )
       if (data.success) {
         toast.success(data.message)
         getDoctorsData()
@@ -103,25 +108,23 @@ const Appointment = () => {
       } else {
         toast.error(data.message)
       }
-
     } catch (error) {
       console.log(error)
       toast.error(error.message)
     }
-
   }
 
   useEffect(() => {
     if (doctors.length > 0) {
       fetchDocInfo()
     }
-  }, [doctors, docId])
+  }, [doctors, fetchDocInfo])
 
   useEffect(() => {
     if (docInfo) {
       getAvailableSlots()
     }
-  }, [docInfo])
+  }, [docInfo, getAvailableSlots])
 
   return (
     docInfo && (

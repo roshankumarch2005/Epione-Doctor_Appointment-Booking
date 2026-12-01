@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react'
+import React, { useCallback, useContext, useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
 
@@ -12,16 +12,16 @@ const Doctors = () => {
   const navigate = useNavigate();
 
   const { doctors } = useContext(AppContext)
-  const applyFilter = () => {
+  const applyFilter = useCallback(() => {
     if (speciality) {
       setFilterDoc(doctors.filter(doc => doc.speciality === speciality))
     } else {
       setFilterDoc(doctors)
     }
-  }
+  }, [doctors, speciality])
   useEffect(() => {
     applyFilter()
-  }, [doctors, speciality])
+  }, [applyFilter])
 
   return (
     <div>

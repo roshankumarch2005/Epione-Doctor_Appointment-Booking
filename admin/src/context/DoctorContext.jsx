@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useCallback, useMemo, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
@@ -7,20 +7,21 @@ export const DoctorContext = createContext();
 const DoctorContextProvider = (props) => {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-  const [dToken, setDToken] = useState(
-    localStorage.getItem("dToken") || ""
-  );
+  const [dToken, setDToken] = useState(localStorage.getItem("dToken") || "");
   const [appointments, setAppointments] = useState([]);
   const [dashData, setDashData] = useState(false);
   const [profileData, setProfileData] = useState(false);
 
-  const authHeader = {
-    headers: {
-      Authorization: `Bearer ${dToken}`,
-    },
-  };
+  const authHeader = useMemo(
+    () => ({
+      headers: {
+        Authorization: `Bearer ${dToken}`,
+      },
+    }),
+    [dToken]
+  );
 
-  const getAppointments = async () => {
+  const getAppointments = useCallback(async () => {
     try {
       const { data } = await axios.get(
         backendUrl + "/api/doctor/appointments",
@@ -28,7 +29,7 @@ const DoctorContextProvider = (props) => {
       );
 
       if (data.success) {
-        setAppointments(data.appointments.reverse());
+        setAppointments([...(data.appointments || [])].reverse());
       } else {
         toast.error(data.message);
       }
@@ -36,51 +37,9 @@ const DoctorContextProvider = (props) => {
       console.error(error);
       toast.error(error.message);
     }
-  };
+  }, [backendUrl, authHeader]);
 
-  const completeAppointment = async (appointmentId) => {
-    try {
-      const { data } = await axios.post(
-        backendUrl + "/api/doctor/complete-appointment",
-        { appointmentId },
-        authHeader
-      );
-
-      if (data.success) {
-        toast.success(data.message);
-        getAppointments();
-        getDashData();
-      } else {
-        toast.error(data.message);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error(error.message);
-    }
-  };
-
-  const cancelAppointment = async (appointmentId) => {
-    try {
-      const { data } = await axios.post(
-        backendUrl + "/api/doctor/cancel-appointment",
-        { appointmentId },
-        authHeader
-      );
-
-      if (data.success) {
-        toast.success(data.message);
-        getAppointments();
-        getDashData();
-      } else {
-        toast.error(data.message);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error(error.message);
-    }
-  };
-
-  const getDashData = async () => {
+  const getDashData = useCallback(async () => {
     try {
       const { data } = await axios.get(
         backendUrl + "/api/doctor/dashboard",
@@ -89,7 +48,6 @@ const DoctorContextProvider = (props) => {
 
       if (data.success) {
         setDashData(data.dashData);
-        console.log(data.dashData);
       } else {
         toast.error(data.message);
       }
@@ -97,9 +55,57 @@ const DoctorContextProvider = (props) => {
       console.error(error);
       toast.error(error.message);
     }
-  };
+  }, [backendUrl, authHeader]);
 
-  const getProfileData = async () => {
+  const completeAppointment = useCallback(
+    async (appointmentId) => {
+      try {
+        const { data } = await axios.post(
+          backendUrl + "/api/doctor/complete-appointment",
+          { appointmentId },
+          authHeader
+        );
+
+        if (data.success) {
+          toast.success(data.message);
+          getAppointments();
+          getDashData();
+        } else {
+          toast.error(data.message);
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error(error.message);
+      }
+    },
+    [backendUrl, authHeader, getAppointments, getDashData]
+  );
+
+  const cancelAppointment = useCallback(
+    async (appointmentId) => {
+      try {
+        const { data } = await axios.post(
+          backendUrl + "/api/doctor/cancel-appointment",
+          { appointmentId },
+          authHeader
+        );
+
+        if (data.success) {
+          toast.success(data.message);
+          getAppointments();
+          getDashData();
+        } else {
+          toast.error(data.message);
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error(error.message);
+      }
+    },
+    [backendUrl, authHeader, getAppointments, getDashData]
+  );
+
+  const getProfileData = useCallback(async () => {
     try {
       const { data } = await axios.get(
         backendUrl + "/api/doctor/profile",
@@ -108,7 +114,6 @@ const DoctorContextProvider = (props) => {
 
       if (data.success) {
         setProfileData(data.profileData);
-        console.log(data.profileData);
       } else {
         toast.error(data.message);
       }
@@ -116,7 +121,7 @@ const DoctorContextProvider = (props) => {
       console.error(error);
       toast.error(error.message);
     }
-  };
+  }, [backendUrl, authHeader]);
 
   const value = {
     dToken,
