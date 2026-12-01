@@ -1,6 +1,7 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import axios from 'axios'
+import { doctors as sampleDoctors } from "../assets/assets";
 
 export const AppContext = createContext()
 
@@ -21,6 +22,11 @@ const AppContextProvider = (props) => {
                 toast.error(data.message)
             }
         } catch (error) {
+            if (import.meta.env.DEV) {
+                console.warn('Backend unreachable in dev; falling back to sample directory:', error.message)
+                setDoctors(sampleDoctors)
+                return
+            }
             console.log(error)
             toast.error(error.message)
         }
