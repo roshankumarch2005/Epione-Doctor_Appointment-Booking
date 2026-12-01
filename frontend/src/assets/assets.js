@@ -1,10 +1,8 @@
-import appointment_img from './appointment_img.png'
-import header_img from './header_img.png'
-import group_profiles from './group_profiles.png'
+import hero_clinic from './hero_clinic.jpg'
+import about_clinic from './about_clinic.jpg'
+import contact_clinic from './contact_clinic.jpg'
 import profile_pic from './profile_pic.png'
-import contact_image from './contact_image.png'
-import about_image from './about_image.png'
-import logo from './logo.png'
+import logo from './logo.svg'
 import dropdown_icon from './dropdown_icon.svg'
 import menu_icon from './menu_icon.svg'
 import cross_icon from './cross_icon.png'
@@ -37,263 +35,236 @@ import Gynecologist from './Gynecologist.svg'
 import Neurologist from './Neurologist.svg'
 import Pediatricians from './Pediatricians.svg'
 
-
 export const assets = {
-    appointment_img,
-    header_img,
-    group_profiles,
-    logo,
-    chats_icon,
-    verified_icon,
-    info_icon,
-    profile_pic,
-    arrow_icon,
-    contact_image,
-    about_image,
-    menu_icon,
-    cross_icon,
-    dropdown_icon,
-    upload_icon,
-    stripe_logo,
-    razorpay_logo
+  hero_clinic,
+  about_clinic,
+  contact_clinic,
+  logo,
+  chats_icon,
+  verified_icon,
+  info_icon,
+  profile_pic,
+  arrow_icon,
+  menu_icon,
+  cross_icon,
+  dropdown_icon,
+  upload_icon,
+  stripe_logo,
+  razorpay_logo,
 }
 
 export const specialityData = [
-    {
-        speciality: 'General physician',
-        image: General_physician
-    },
-    {
-        speciality: 'Gynecologist',
-        image: Gynecologist
-    },
-    {
-        speciality: 'Dermatologist',
-        image: Dermatologist
-    },
-    {
-        speciality: 'Pediatricians',
-        image: Pediatricians
-    },
-    {
-        speciality: 'Neurologist',
-        image: Neurologist
-    },
-    {
-        speciality: 'Gastroenterologist',
-        image: Gastroenterologist
-    },
+  {
+    speciality: 'General physician',
+    subtitle: 'Primary care & chronic management',
+    image: General_physician,
+  },
+  {
+    speciality: 'Gynecologist',
+    subtitle: 'Maternal & reproductive wellness',
+    image: Gynecologist,
+  },
+  {
+    speciality: 'Dermatologist',
+    subtitle: 'Skin, hair & clinical dermatology',
+    image: Dermatologist,
+  },
+  {
+    speciality: 'Pediatricians',
+    subtitle: 'Infant & adolescent care',
+    image: Pediatricians,
+  },
+  {
+    speciality: 'Neurologist',
+    subtitle: 'Brain, spine & nerve care',
+    image: Neurologist,
+  },
+  {
+    speciality: 'Gastroenterologist',
+    subtitle: 'Digestive & hepatology care',
+    image: Gastroenterologist,
+  },
 ]
 
 export const doctors = [
-    {
-        _id: 'doc1',
-        name: 'Dr. Richard James',
-        image: doc1,
-        speciality: 'General physician',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '17th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc2',
-        name: 'Dr. Emily Larson',
-        image: doc2,
-        speciality: 'Gynecologist',
-        degree: 'MBBS',
-        experience: '3 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 60,
-        address: {
-            line1: '27th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc3',
-        name: 'Dr. Sarah Patel',
-        image: doc3,
-        speciality: 'Dermatologist',
-        degree: 'MBBS',
-        experience: '1 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 30,
-        address: {
-            line1: '37th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc4',
-        name: 'Dr. Christopher Lee',
-        image: doc4,
-        speciality: 'Pediatricians',
-        degree: 'MBBS',
-        experience: '2 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 40,
-        address: {
-            line1: '47th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc5',
-        name: 'Dr. Jennifer Garcia',
-        image: doc5,
-        speciality: 'Neurologist',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '57th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc6',
-        name: 'Dr. Andrew Williams',
-        image: doc6,
-        speciality: 'Neurologist',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '57th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc7',
-        name: 'Dr. Christopher Davis',
-        image: doc7,
-        speciality: 'General physician',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '17th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc8',
-        name: 'Dr. Timothy White',
-        image: doc8,
-        speciality: 'Gynecologist',
-        degree: 'MBBS',
-        experience: '3 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 60,
-        address: {
-            line1: '27th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc9',
-        name: 'Dr. Ava Mitchell',
-        image: doc9,
-        speciality: 'Dermatologist',
-        degree: 'MBBS',
-        experience: '1 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 30,
-        address: {
-            line1: '37th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc10',
-        name: 'Dr. Jeffrey King',
-        image: doc10,
-        speciality: 'Pediatricians',
-        degree: 'MBBS',
-        experience: '2 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 40,
-        address: {
-            line1: '47th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc11',
-        name: 'Dr. Zoe Kelly',
-        image: doc11,
-        speciality: 'Neurologist',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '57th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc12',
-        name: 'Dr. Patrick Harris',
-        image: doc12,
-        speciality: 'Gastroenterologist',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '57th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc13',
-        name: 'Dr. Chloe Evans',
-        image: doc13,
-        speciality: 'General physician',
-        degree: 'MBBS',
-        experience: '4 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 50,
-        address: {
-            line1: '17th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc14',
-        name: 'Dr. Ryan Martinez',
-        image: doc14,
-        speciality: 'Gynecologist',
-        degree: 'MBBS',
-        experience: '3 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 60,
-        address: {
-            line1: '27th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
-    {
-        _id: 'doc15',
-        name: 'Dr. Amelia Hill',
-        image: doc15,
-        speciality: 'Dermatologist',
-        degree: 'MBBS',
-        experience: '1 Years',
-        about: 'Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies. Dr. Davis has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.',
-        fees: 30,
-        address: {
-            line1: '37th Cross, Richmond',
-            line2: 'Circle, Ring Road, London'
-        }
-    },
+  {
+    _id: 'doc1',
+    name: 'Dr. Arvind Subramanian',
+    image: doc1,
+    speciality: 'General physician',
+    degree: 'MBBS, MD (Internal Medicine)',
+    experience: '8 Years',
+    about:
+      'Focuses on preventive primary care, diabetes and hypertension management, and evidence-based diagnostics.',
+    fees: 600,
+    address: { line1: '14th Main, Indiranagar', line2: 'Bengaluru, Karnataka' },
+  },
+  {
+    _id: 'doc2',
+    name: 'Dr. Kavya Deshmukh',
+    image: doc2,
+    speciality: 'Gynecologist',
+    degree: 'MBBS, MS (OBG)',
+    experience: '6 Years',
+    about:
+      'Specializes in prenatal counseling, minimally invasive gynecology, and adolescent reproductive health.',
+    fees: 750,
+    address: { line1: 'Banjara Hills, Road No. 12', line2: 'Hyderabad, Telangana' },
+  },
+  {
+    _id: 'doc3',
+    name: 'Dr. Rohan Kulkarni',
+    image: doc3,
+    speciality: 'Dermatologist',
+    degree: 'MBBS, MD (DVL)',
+    experience: '5 Years',
+    about:
+      'Treats inflammatory skin conditions, acne scarring, and clinical trichology using modern dermoscopy.',
+    fees: 650,
+    address: { line1: 'Koramangala 4th Block', line2: 'Bengaluru, Karnataka' },
+  },
+  {
+    _id: 'doc4',
+    name: 'Dr. Siddharth Nair',
+    image: doc4,
+    speciality: 'Pediatricians',
+    degree: 'MBBS, MD (Pediatrics)',
+    experience: '7 Years',
+    about:
+      'Provides immunization clinics, developmental tracking, and acute pediatric outpatient care.',
+    fees: 550,
+    address: { line1: 'Air Bypass Road', line2: 'Tirupati, Andhra Pradesh' },
+  },
+  {
+    _id: 'doc5',
+    name: 'Dr. Nandini Iyer',
+    image: doc5,
+    speciality: 'Neurologist',
+    degree: 'MBBS, DM (Neurology)',
+    experience: '9 Years',
+    about:
+      'Specializes in migraine clinics, epilepsy evaluation, and outpatient neuro-rehabilitation planning.',
+    fees: 900,
+    address: { line1: 'Jubilee Hills Check Post', line2: 'Hyderabad, Telangana' },
+  },
+  {
+    _id: 'doc6',
+    name: 'Dr. Vikramaditya Rao',
+    image: doc6,
+    speciality: 'Gastroenterologist',
+    degree: 'MBBS, DM (Gastro)',
+    experience: '10 Years',
+    about:
+      'Experienced in diagnostic endoscopy, liver wellness clinics, and inflammatory bowel management.',
+    fees: 850,
+    address: { line1: 'Adyar Main Road', line2: 'Chennai, Tamil Nadu' },
+  },
+  {
+    _id: 'doc7',
+    name: 'Dr. Pranav Joshi',
+    image: doc7,
+    speciality: 'General physician',
+    degree: 'MBBS, DNB',
+    experience: '4 Years',
+    about:
+      'Delivers comprehensive family consultations, infectious fever workups, and preventive screenings.',
+    fees: 500,
+    address: { line1: 'KT Road', line2: 'Tirupati, Andhra Pradesh' },
+  },
+  {
+    _id: 'doc8',
+    name: 'Dr. Harishankar Menon',
+    image: doc8,
+    speciality: 'Gynecologist',
+    degree: 'MBBS, DGO',
+    experience: '6 Years',
+    about:
+      'Dedicated to patient-centered antenatal guidance and routine preventive gynecological care.',
+    fees: 700,
+    address: { line1: 'MG Road', line2: 'Kochi, Kerala' },
+  },
+  {
+    _id: 'doc9',
+    name: 'Dr. Sneha Chatterjee',
+    image: doc9,
+    speciality: 'Dermatologist',
+    degree: 'MBBS, DDVL',
+    experience: '4 Years',
+    about:
+      'Focused on pediatric dermatology, eczema management, and evidence-backed skincare protocols.',
+    fees: 600,
+    address: { line1: 'Salt Lake Sector II', line2: 'Kolkata, West Bengal' },
+  },
+  {
+    _id: 'doc10',
+    name: 'Dr. Aditya Verma',
+    image: doc10,
+    speciality: 'Pediatricians',
+    degree: 'MBBS, DCH',
+    experience: '5 Years',
+    about:
+      'Focuses on newborn follow-ups, childhood nutrition, and respiratory care.',
+    fees: 550,
+    address: { line1: 'Gomti Nagar', line2: 'Lucknow, Uttar Pradesh' },
+  },
+  {
+    _id: 'doc11',
+    name: 'Dr. Meenakshi Sundaram',
+    image: doc11,
+    speciality: 'Neurologist',
+    degree: 'MBBS, DM (Neurology)',
+    experience: '8 Years',
+    about:
+      'Manages movement disorders, peripheral neuropathies, and preventive stroke counseling.',
+    fees: 900,
+    address: { line1: 'RS Puram', line2: 'Coimbatore, Tamil Nadu' },
+  },
+  {
+    _id: 'doc12',
+    name: 'Dr. Karthikeyan Reddy',
+    image: doc12,
+    speciality: 'Neurologist',
+    degree: 'MBBS, MD, DM',
+    experience: '11 Years',
+    about:
+      'Senior consultant for sleep disorders, chronic headaches, and neuro-imaging triage.',
+    fees: 950,
+    address: { line1: 'Madhapur', line2: 'Hyderabad, Telangana' },
+  },
+  {
+    _id: 'doc13',
+    name: 'Dr. Divya Sharma',
+    image: doc13,
+    speciality: 'General physician',
+    degree: 'MBBS, MD',
+    experience: '5 Years',
+    about:
+      'Combines lifestyle medicine with routine metabolic screening for working adults.',
+    fees: 500,
+    address: { line1: 'HSR Layout Sector 2', line2: 'Bengaluru, Karnataka' },
+  },
+  {
+    _id: 'doc14',
+    name: 'Dr. Nikhil Bansal',
+    image: doc14,
+    speciality: 'Gynecologist',
+    degree: 'MBBS, MS',
+    experience: '7 Years',
+    about:
+      'Focused on high-risk pregnancy follow-up and reproductive endocrinology.',
+    fees: 750,
+    address: { line1: 'Malviya Nagar', line2: 'Jaipur, Rajasthan' },
+  },
+  {
+    _id: 'doc15',
+    name: 'Dr. Anjali Nambiar',
+    image: doc15,
+    speciality: 'Dermatologist',
+    degree: 'MBBS, MD',
+    experience: '6 Years',
+    about:
+      'Treats chronic psoriasis, pigmentary disorders, and clinical allergy testing.',
+    fees: 650,
+    address: { line1: 'Jayanagar 4th Block', line2: 'Bengaluru, Karnataka' },
+  },
 ]

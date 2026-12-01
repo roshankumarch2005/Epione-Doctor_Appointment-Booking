@@ -9,7 +9,8 @@ import { toast } from 'react-toastify'
 const Appointment = () => {
   const { docId } = useParams()
   const navigate = useNavigate()
-  const { doctors, currencySymbol, backendUrl, token, getDoctorsData } = useContext(AppContext)
+  const { doctors, currencySymbol, backendUrl, token, getDoctorsData } =
+    useContext(AppContext)
   const daysOfWeek = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
   const [docInfo, setDocInfo] = useState(null)
@@ -18,7 +19,7 @@ const Appointment = () => {
   const [slotTime, setSlotTime] = useState('')
 
   const fetchDocInfo = useCallback(async () => {
-    const doc = doctors.find((doc) => doc._id === docId)
+    const doc = doctors.find((item) => item._id === docId)
     if (doc) {
       setDocInfo({ ...doc, slots_booked: doc.slots_booked || {} })
     }
@@ -38,7 +39,9 @@ const Appointment = () => {
       endTime.setHours(21, 0, 0, 0)
 
       if (today.getDate() === currentDate.getDate()) {
-        currentDate.setHours(currentDate.getHours() > 10 ? currentDate.getHours() + 1 : 10)
+        currentDate.setHours(
+          currentDate.getHours() > 10 ? currentDate.getHours() + 1 : 10
+        )
         currentDate.setMinutes(currentDate.getMinutes() > 30 ? 30 : 0)
       } else {
         currentDate.setHours(10)
@@ -50,23 +53,22 @@ const Appointment = () => {
       while (currentDate < endTime) {
         const formattedTime = currentDate.toLocaleTimeString([], {
           hour: '2-digit',
-          minute: '2-digit'
+          minute: '2-digit',
         })
 
         const day = currentDate.getDate()
         const month = currentDate.getMonth() + 1
         const year = currentDate.getFullYear()
         const slotDate = `${day}_${month}_${year}`
-        const currentSlotTime = formattedTime
 
         const isSlotAvailable =
           !docInfo?.slots_booked?.[slotDate] ||
-          !docInfo.slots_booked[slotDate].includes(currentSlotTime)
+          !docInfo.slots_booked[slotDate].includes(formattedTime)
 
         if (isSlotAvailable) {
           timeSlots.push({
             datetime: new Date(currentDate),
-            time: formattedTime
+            time: formattedTime,
           })
         }
 
@@ -79,7 +81,7 @@ const Appointment = () => {
 
   const bookAppointment = async () => {
     if (!token) {
-      toast.warning('Login to book appointment')
+      toast.warning('Sign in to book an appointment')
       return navigate('/login')
     }
 
@@ -88,12 +90,7 @@ const Appointment = () => {
     }
 
     const date = docSlots[slotIndex][0].datetime
-
-    const day = date.getDate()
-    const month = date.getMonth() + 1
-    const year = date.getFullYear()
-
-    const slotDate = `${day}_${month}_${year}`
+    const slotDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`
 
     try {
       const { data } = await axios.post(
@@ -126,82 +123,138 @@ const Appointment = () => {
     }
   }, [docInfo, getAvailableSlots])
 
+  const selectedDayLabel =
+    docSlots[slotIndex]?.[0]?.datetime.toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    }) || ''
+
   return (
     docInfo && (
-      <div>
-        {/* Doctor details */}
-        <div className='flex flex-col sm:flex-row gap-4'>
-          <div>
-            <img className='bg-primary w-full sm:max-w-72 rounded-lg' src={docInfo.image} alt="" />
+      <div className='py-8'>
+        <div className='grid md:grid-cols-12 gap-6 items-start'>
+          <div className='md:col-span-4 overflow-hidden rounded-lg border border-[#DCE4E0] bg-[#EBF4F1]'>
+            <img
+              className='w-full aspect-[4/3] md:aspect-square object-cover object-top'
+              src={docInfo.image}
+              alt={docInfo.name}
+            />
           </div>
-          <div className='flex-1 border border-[#ADADAD] rounded-lg p-8 py-7 bg-white mx-2 sm:mx-0 mt-[-80px] sm:mt-0'>
-            <p className='flex items-center gap-2 text-3xl font-medium text-gray-700'>
-              {docInfo.name} <img src={assets.verified_icon} alt="" />
-            </p>
-            <div className='flex items-center gap-2 mt-1 text-gray-600'>
-              <p>{docInfo.degree} - {docInfo.speciality}</p>
-              <button className='py-0.5 px-2 border text-xs rounded-full'>{docInfo.experience}</button>
+
+          <div className='md:col-span-8 rounded-lg border border-[#DCE4E0] bg-white p-6 sm:p-8'>
+            <div className='flex flex-wrap items-center gap-2'>
+              <h1 className='font-serif-display text-2xl sm:text-3xl text-[#111C1A]'>
+                {docInfo.name}
+              </h1>
+              <img className='w-5' src={assets.verified_icon} alt='Verified' />
             </div>
-            <div>
-              <p className='flex items-center gap-1 text-sm font-medium text-[#262626] mt-3'>
-                About <img src={assets.info_icon} alt="" />
+
+            <div className='flex flex-wrap items-center gap-2 mt-2 text-sm text-[#526360]'>
+              <span>
+                {docInfo.degree} · {docInfo.speciality}
+              </span>
+              <span className='font-mono-label rounded border border-[#CFE0DA] bg-[#EBF4F1] px-2 py-0.5 text-xs text-[#0D5C54]'>
+                {docInfo.experience}
+              </span>
+            </div>
+
+            <div className='mt-5 border-t border-[#EEF2F0] pt-4'>
+              <p className='flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0D5C54]'>
+                Clinical Bio <img className='w-3.5' src={assets.info_icon} alt='' />
               </p>
-              <p className='text-sm text-gray-600 max-w-[700px] mt-1'>{docInfo.about}</p>
+              <p className='mt-2 text-sm leading-relaxed text-[#455653]'>
+                {docInfo.about}
+              </p>
             </div>
-            <p className='text-gray-600 font-medium mt-4'>
-              Appointment fee: <span className='text-gray-800'>{currencySymbol} {docInfo.fees}</span>
-            </p>
+
+            <div className='mt-5 flex items-center justify-between border-t border-[#EEF2F0] pt-4 text-sm'>
+              <span className='text-[#526360]'>Consultation Fee</span>
+              <span className='font-mono-label text-lg font-semibold text-[#111C1A]'>
+                {currencySymbol} {docInfo.fees}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Booking Slots */}
-        <div className='sm:ml-72 sm:pl-4 mt-8 font-medium text-[#565656]'>
-          <p>Booking slots</p>
+        {/* Slot selector */}
+        <div className='mt-8 rounded-lg border border-[#DCE4E0] bg-white p-6 sm:p-8'>
+          <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EEF2F0] pb-4'>
+            <div>
+              <p className='font-mono-label text-[11px] uppercase tracking-wider text-[#0D5C54]'>
+                Availability
+              </p>
+              <h2 className='text-lg font-semibold text-[#111C1A]'>
+                Select an appointment window
+              </h2>
+            </div>
+            {slotTime && selectedDayLabel && (
+              <span className='font-mono-label rounded border border-[#CFE0DA] bg-[#EBF4F1] px-3 py-1 text-xs font-medium text-[#0D5C54]'>
+                Selected: {selectedDayLabel} · {slotTime}
+              </span>
+            )}
+          </div>
 
-          {/* Days Scroll */}
-          <div className='flex gap-3 items-center w-full overflow-x-scroll mt-4'>
+          <div className='mt-5 flex gap-2.5 overflow-x-auto pb-1'>
             {docSlots.length > 0 &&
               docSlots.map((item, index) => (
-                <div
-                  onClick={() => setSlotIndex(index)}
+                <button
+                  type='button'
+                  onClick={() => {
+                    setSlotIndex(index)
+                    setSlotTime('')
+                  }}
                   key={index}
-                  className={`text-center py-6 min-w-16 rounded-full cursor-pointer ${slotIndex === index ? 'bg-primary text-white' : 'border border-[#DDDDDD]'
-                    }`}
+                  className={`min-w-20 rounded-md border px-3 py-3 text-center transition ${
+                    slotIndex === index
+                      ? 'border-[#0D5C54] bg-[#0D5C54] text-white'
+                      : 'border-[#DCE4E0] bg-[#F8FAF9] text-[#3B4C48] hover:border-[#0D5C54]'
+                  }`}
                 >
-                  <p>{item[0] && daysOfWeek[item[0].datetime.getDay()]}</p>
-                  <p>{item[0] && item[0].datetime.getDate()}</p>
-                </div>
+                  <p className='font-mono-label text-[11px]'>
+                    {item[0] && daysOfWeek[item[0].datetime.getDay()]}
+                  </p>
+                  <p className='mt-1 text-base font-semibold'>
+                    {item[0] && item[0].datetime.getDate()}
+                  </p>
+                </button>
               ))}
           </div>
 
-          {/* Time Slots Scroll */}
-          <div className='flex items-center gap-3 w-full overflow-x-scroll mt-4'>
-            {docSlots.length > 0 &&
-              docSlots[slotIndex] &&
+          <div className='mt-5 grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2.5'>
+            {docSlots[slotIndex]?.length ? (
               docSlots[slotIndex].map((item, index) => (
-                <p
+                <button
+                  type='button'
                   onClick={() => setSlotTime(item.time)}
                   key={index}
-                  className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full cursor-pointer ${item.time === slotTime
-                      ? 'bg-primary text-white'
-                      : 'text-[#949494] border border-[#B4B4B4]'
-                    }`}
+                  className={`font-mono-label rounded-md border px-3 py-2 text-xs font-medium transition ${
+                    item.time === slotTime
+                      ? 'border-[#0D5C54] bg-[#EBF4F1] text-[#0D5C54]'
+                      : 'border-[#DCE4E0] bg-white text-[#526360] hover:border-[#0D5C54]'
+                  }`}
                 >
                   {item.time.toLowerCase()}
-                </p>
-              ))}
+                </button>
+              ))
+            ) : (
+              <p className='col-span-full text-sm text-[#6E7F7C]'>
+                No open slots left for this day. Choose another date above.
+              </p>
+            )}
           </div>
 
-          {/* Book Button */}
-          <button
-            onClick={bookAppointment}
-            className='bg-primary text-white text-sm font-light px-20 py-3 rounded-full my-6'
-          >
-            Book an appointment
-          </button>
+          <div className='mt-6 border-t border-[#EEF2F0] pt-5'>
+            <button
+              type='button'
+              onClick={bookAppointment}
+              className='rounded-md bg-[#0D5C54] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#09413B]'
+            >
+              Confirm Appointment
+            </button>
+          </div>
         </div>
 
-        {/* Related Doctors */}
         <RelatedDoctors speciality={docInfo.speciality} docId={docId} />
       </div>
     )

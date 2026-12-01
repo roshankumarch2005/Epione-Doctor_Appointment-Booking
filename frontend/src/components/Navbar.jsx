@@ -15,81 +15,155 @@ const Navbar = () => {
     navigate('/login')
   }
 
+  const navLinkClass = ({ isActive }) =>
+    `pb-1 text-sm font-medium transition-colors ${
+      isActive
+        ? 'text-[#0D5C54] border-b-2 border-[#0D5C54]'
+        : 'text-[#526360] hover:text-[#111C1A]'
+    }`
+
   return (
-    <div className='flex items-center justify-between text-sm pt-2 pb-0 border-b border-b-gray-400'>
-      <div className="w-28 h-28 overflow-hidden">
+    <header className='sticky top-0 z-30 border-b border-[#DCE4E0] bg-white/95 backdrop-blur-sm'>
+      <div className='max-w-6xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between'>
         <img
           onClick={() => navigate('/')}
-          src={assets.logo || '/fallback-logo.png'}
-          alt="Logo"
-          className="w-full h-full object-cover object-center cursor-pointer"
+          src={assets.logo}
+          alt='Epione Health logo'
+          className='h-8 cursor-pointer'
         />
-      </div>
 
-      <ul className='hidden md:flex items-start gap-5 font-medium'>
-        <li className='pb-0.5'>
-          <NavLink to='/' className={({ isActive }) => isActive ? 'border-b-2 border-primary' : ''}>HOME</NavLink>
-        </li>
-        <li className='pb-0.5'>
-          <NavLink to='/doctors' className={({ isActive }) => isActive ? 'border-b-2 border-primary' : ''}>ALL DOCTORS</NavLink>
-        </li>
-        <li className='pb-0.5'>
-          <NavLink to='/about' className={({ isActive }) => isActive ? 'border-b-2 border-primary' : ''}>ABOUT</NavLink>
-        </li>
-        <li className='pb-0.5'>
-          <NavLink to='/contact' className={({ isActive }) => isActive ? 'border-b-2 border-primary' : ''}>CONTACT</NavLink>
-        </li>
-      </ul>
+        <ul className='hidden md:flex items-center gap-7'>
+          <li>
+            <NavLink to='/' className={navLinkClass}>
+              Home
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to='/doctors' className={navLinkClass}>
+              Find Doctors
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to='/about' className={navLinkClass}>
+              About
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to='/contact' className={navLinkClass}>
+              Contact
+            </NavLink>
+          </li>
+        </ul>
 
-      <div className='flex items-center gap-4'>
+        <div className='flex items-center gap-3'>
+          {location.pathname === '/' && (
+            <button
+              type='button'
+              onClick={() =>
+                window.open(
+                  import.meta.env.VITE_ADMIN_URL || 'http://localhost:5174',
+                  '_blank',
+                  'noopener,noreferrer'
+                )
+              }
+              className='hidden md:inline-flex items-center rounded-md border border-[#CFE0DA] bg-[#EBF4F1] px-3.5 py-2 text-xs font-semibold text-[#0D5C54] transition hover:bg-[#DCECE6]'
+            >
+              Clinician Portal
+            </button>
+          )}
 
-        {location.pathname === '/' && (
-          <button
-            onClick={() => window.open(import.meta.env.VITE_ADMIN_URL || 'http://localhost:5174', '_blank', 'noopener,noreferrer')}
-            className='bg-primary text-white text-xs px-4 py-2 rounded-full hover:bg-gray-700 hidden md:block'
-          >
-            Admin Panel
-          </button>
-        )}
-
-        {token && userData ? (
-          <div className='flex items-center gap-2 cursor-pointer group relative'>
-            <img className='w-12 rounded-full' src={userData.image || '/fallback-user.png'} alt="profile" />
-            <img className='w-2.5' src={assets.dropdown_icon || '/fallback-icon.png'} alt="dropdown" />
-            <div className='absolute top-0 right-0 pt-14 text-base font-medium text-gray-600 z-20 hidden group-hover:block'>
-              <div className='min-w-48 bg-stone-100 rounded flex flex-col gap-4 p-4'>
-                <p onClick={() => navigate('my-profile')} className='hover:text-black cursor-pointer'>My Profile</p>
-                <p onClick={() => navigate('my-appointments')} className='hover:text-black cursor-pointer'>My Appointments</p>
-                <p onClick={logout} className='hover:text-black cursor-pointer'>Logout</p>
+          {token && userData ? (
+            <div className='flex items-center gap-2 cursor-pointer group relative'>
+              <img
+                className='w-9 h-9 rounded-md object-cover border border-[#DCE4E0]'
+                src={userData.image || assets.profile_pic}
+                alt={userData.name || 'Patient profile'}
+              />
+              <img className='w-2.5' src={assets.dropdown_icon} alt='Menu' />
+              <div className='absolute top-0 right-0 pt-11 text-sm font-medium text-[#3B4C48] z-20 hidden group-hover:block'>
+                <div className='min-w-48 bg-white border border-[#DCE4E0] rounded-md shadow-md flex flex-col py-1.5'>
+                  <button
+                    type='button'
+                    onClick={() => navigate('/my-profile')}
+                    className='px-4 py-2 text-left hover:bg-[#F2F6F4] hover:text-[#111C1A]'
+                  >
+                    My Profile
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => navigate('/my-appointments')}
+                    className='px-4 py-2 text-left hover:bg-[#F2F6F4] hover:text-[#111C1A]'
+                  >
+                    My Appointments
+                  </button>
+                  <div className='my-1 border-t border-[#EBF0ED]' />
+                  <button
+                    type='button'
+                    onClick={logout}
+                    className='px-4 py-2 text-left text-red-700 hover:bg-red-50'
+                  >
+                    Sign out
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ) : (
-          <button
-            onClick={() => navigate('/login')}
-            className='bg-primary text-white px-8 py-3 rounded-full font-light hidden md:block'
-          >
-            Create Account
-          </button>
-        )}
+          ) : (
+            <button
+              type='button'
+              onClick={() => navigate('/login')}
+              className='hidden md:inline-flex items-center rounded-md bg-[#0D5C54] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#09413B]'
+            >
+              Sign in
+            </button>
+          )}
 
-        <img onClick={() => setShowMenu(true)} className='w-6 md:hidden' src={assets.menu_icon} alt="" />
-
-        {/* ---- Mobile Menu ---- */}
-        <div className={`md:hidden ${showMenu ? 'fixed w-full' : 'h-0 w-0'} right-0 top-0 bottom-0 z-20 overflow-hidden bg-white transition-all`}>
-          <div className='flex items-center justify-between px-5 py-6'>
-            <img src={assets.logo} className='w-36' alt="" />
-            <img onClick={() => setShowMenu(false)} src={assets.cross_icon} className='w-7' alt="" />
-          </div>
-          <ul className='flex flex-col items-center gap-2 mt-5 px-5 text-lg font-medium'>
-            <NavLink onClick={() => setShowMenu(false)} to='/'><p className='px-4 py-2 rounded full inline-block'>HOME</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/doctors' ><p className='px-4 py-2 rounded full inline-block'>ALL DOCTORS</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/about' ><p className='px-4 py-2 rounded full inline-block'>ABOUT</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/contact' ><p className='px-4 py-2 rounded full inline-block'>CONTACT</p></NavLink>
-          </ul>
+          <img
+            onClick={() => setShowMenu(true)}
+            className='w-6 md:hidden cursor-pointer'
+            src={assets.menu_icon}
+            alt='Open navigation'
+          />
         </div>
       </div>
-    </div>
+
+      {/* Mobile Drawer */}
+      <div
+        className={`md:hidden ${
+          showMenu ? 'fixed inset-0' : 'hidden'
+        } z-40 bg-white flex flex-col`}
+      >
+        <div className='flex items-center justify-between px-5 py-4 border-b border-[#DCE4E0]'>
+          <img src={assets.logo} className='h-8' alt='Epione Health' />
+          <img
+            onClick={() => setShowMenu(false)}
+            src={assets.cross_icon}
+            className='w-6 cursor-pointer'
+            alt='Close navigation'
+          />
+        </div>
+        <ul className='flex flex-col gap-2 px-5 py-6 text-base font-medium'>
+          <NavLink onClick={() => setShowMenu(false)} to='/'>
+            <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>Home</p>
+          </NavLink>
+          <NavLink onClick={() => setShowMenu(false)} to='/doctors'>
+            <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>Find Doctors</p>
+          </NavLink>
+          <NavLink onClick={() => setShowMenu(false)} to='/about'>
+            <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>About</p>
+          </NavLink>
+          <NavLink onClick={() => setShowMenu(false)} to='/contact'>
+            <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>Contact</p>
+          </NavLink>
+          {!token && (
+            <NavLink onClick={() => setShowMenu(false)} to='/login'>
+              <p className='mt-2 px-4 py-2.5 rounded-md bg-[#0D5C54] text-white text-center'>
+                Sign in / Register
+              </p>
+            </NavLink>
+          )}
+        </ul>
+      </div>
+    </header>
   )
 }
 

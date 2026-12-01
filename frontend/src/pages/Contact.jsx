@@ -3,24 +3,52 @@ import { assets } from '../assets/assets'
 
 const Contact = () => {
   return (
-    <div>
-
-      <div className='text-center text-2xl pt-10 text-[#707070]'>
-        <p>CONTACT <span className='text-gray-700 font-semibold'>US</span></p>
+    <div className='py-10'>
+      <div className='border-b border-[#DCE4E0] pb-5'>
+        <p className='font-mono-label text-[11px] uppercase tracking-wider text-[#0D5C54]'>
+          Contact &amp; Clinics
+        </p>
+        <h1 className='font-serif-display mt-1 text-3xl sm:text-4xl text-[#111C1A]'>
+          Reach our patient coordination desk.
+        </h1>
       </div>
 
-      <div className='my-10 flex flex-col justify-center md:flex-row gap-10 mb-28 text-sm'>
-        <img className='w-full md:max-w-[360px]' src={assets.contact_image} alt="" />
-        <div className='flex flex-col justify-center items-start gap-6'>
-          <p className=' font-semibold text-lg text-gray-600'>OUR OFFICE</p>
-          <p className=' text-gray-500'>Epione Health Technologies <br /> Tirupati, Andhra Pradesh, India</p>
-          <p className=' text-gray-500'>Tel: +91-90000-90000 <br /> Email: customersupport@epione.in</p>
-          <p className=' font-semibold text-lg text-gray-600'>CAREERS AT EPIONE</p>
-          <p className=' text-gray-500'>Learn more about our teams and job openings.</p>
-          <button className='border border-black px-8 py-4 text-sm hover:bg-black hover:text-white transition-all duration-500'>Explore Jobs</button>
+      <div className='my-10 grid md:grid-cols-12 gap-10 items-center'>
+        <div className='md:col-span-6 overflow-hidden rounded-lg border border-[#DCE4E0] bg-white'>
+          <img
+            className='w-full aspect-[4/3] object-cover'
+            src={assets.contact_clinic}
+            alt='Epione Health reception desk'
+          />
+        </div>
+
+        <div className='md:col-span-6 flex flex-col gap-6 rounded-lg border border-[#DCE4E0] bg-white p-8 text-sm text-[#526360]'>
+          <div>
+            <p className='font-mono-label text-xs uppercase tracking-wider text-[#0D5C54]'>
+              Primary Clinic Office
+            </p>
+            <p className='mt-2 text-base font-medium text-[#111C1A]'>
+              Epione Health Technologies
+            </p>
+            <p className='mt-1'>Tirupati, Andhra Pradesh, India</p>
+          </div>
+
+          <div className='border-t border-[#EEF2F0] pt-5'>
+            <p className='font-mono-label text-xs uppercase tracking-wider text-[#0D5C54]'>
+              Direct Support
+            </p>
+            <p className='mt-2'>Phone: +91-90000-90000</p>
+            <p className='mt-1'>Email: customersupport@epione.in</p>
+          </div>
+
+          <div className='border-t border-[#EEF2F0] pt-5'>
+            <p className='font-mono-label text-xs uppercase tracking-wider text-[#0D5C54]'>
+              Clinic Hours
+            </p>
+            <p className='mt-2'>Monday – Sunday · 10:00 AM to 9:00 PM IST</p>
+          </div>
         </div>
       </div>
-
     </div>
   )
 }

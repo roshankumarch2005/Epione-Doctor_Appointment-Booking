@@ -1,49 +1,69 @@
-import React from 'react';
-import { assets } from '../assets/assets';
+import React from 'react'
+import { Link } from 'react-router-dom'
+import { assets } from '../assets/assets'
 
 const Footer = () => {
   return (
-    <div className="px-6 md:px-10">
-      <div className="grid md:grid-cols-[3fr_1fr_1fr] gap-12 my-10 mt-24 text-sm items-start">
-        {/* Left Section */}
-        <div className="flex items-start gap-4">
-  <img className="w-28 mt-1" src={assets.logo} alt="Epione Logo" />
-  <p className="text-gray-600 leading-6 md:max-w-[75%]">
-    <strong>Epione – Effortless Healthcare Scheduling
+    <footer className='mt-16 border-t border-[#DCE4E0] bg-white text-[#526360]'>
+      <div className='max-w-6xl mx-auto px-4 sm:px-8 py-12'>
+        <div className='grid md:grid-cols-[2.2fr_1fr_1fr] gap-10 text-sm'>
+          <div>
+            <img className='h-8' src={assets.logo} alt='Epione Health logo' />
+            <p className='mt-4 max-w-md leading-relaxed text-[#526360]'>
+              Epione Health streamlines outpatient scheduling across patients,
+              clinicians, and clinic administrators with atomic slot locking and
+              integrated Razorpay checkout.
+            </p>
+          </div>
 
-</strong> <br />Patients can instantly book appointments with trusted doctors—from routine check-ups to specialist care—in just a few clicks. Our smart reminders keep appointments on track, while real-time updates ensure seamless coordination. Designed for modern healthcare, we save time for both patients and providers.
-  </p>
-</div>
+          <div>
+            <p className='text-sm font-semibold text-[#111C1A] mb-3'>
+              Navigation
+            </p>
+            <ul className='flex flex-col gap-2'>
+              <li>
+                <Link to='/' className='hover:text-[#0D5C54]'>
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link to='/doctors' className='hover:text-[#0D5C54]'>
+                  Find Doctors
+                </Link>
+              </li>
+              <li>
+                <Link to='/about' className='hover:text-[#0D5C54]'>
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link to='/contact' className='hover:text-[#0D5C54]'>
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-
-        {/* Middle Section */}
-        <div>
-          <p className="text-lg font-semibold mb-4">COMPANY</p>
-          <ul className="flex flex-col gap-2 text-gray-600">
-            <li>Home</li>
-            <li>About Us</li>
-            <li>Contact Us</li>
-            <li>Privacy Policy</li>
-          </ul>
+          <div>
+            <p className='text-sm font-semibold text-[#111C1A] mb-3'>
+              Patient Desk
+            </p>
+            <ul className='flex flex-col gap-2'>
+              <li>+91-90000-90000</li>
+              <li>customersupport@epione.in</li>
+              <li>Tirupati, Andhra Pradesh</li>
+            </ul>
+          </div>
         </div>
 
-        {/* Right Section */}
-        <div>
-          <p className="text-lg font-semibold mb-4">GET IN TOUCH</p>
-          <ul className="flex flex-col gap-2 text-gray-600">
-            <li>+91-90000-90000</li>
-            <li>customersupport@epione.in</li>
-          </ul>
-        </div>
+        <hr className='my-8 border-[#E8EEEC]' />
+        <p className='text-xs text-[#6E7F7C]'>
+          © {new Date().getFullYear()} Epione Health · Built by Roshan Kumar
+          Chellagonda
+        </p>
       </div>
+    </footer>
+  )
+}
 
-      {/* Bottom Footer */}
-      <hr className="border-gray-300" />
-      <p className="py-4 text-sm text-center text-gray-600">
-        © 2026 epione.in — All Rights Reserved.
-      </p>
-    </div>
-  );
-};
-
-export default Footer;
+export default Footer

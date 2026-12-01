@@ -22,36 +22,36 @@ const DoctorDashboard = () => {
   return dashData && (
     <div className='m-5'>
 
-      <div className='flex flex-wrap gap-3'>
-        <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all'>
-          <img className='w-14' src={assets.earning_icon} alt="" />
+      <div className='flex flex-wrap gap-4'>
+        <div className='flex items-center gap-3 bg-white p-4 min-w-52 rounded-lg border border-[#DCE4E0]'>
+          <img className='w-12' src={assets.earning_icon} alt="" />
           <div>
-            <p className='text-xl font-semibold text-gray-600'>{currency} {dashData.earnings}</p>
-            <p className='text-gray-400'>Earnings</p>
+            <p className='text-xl font-semibold text-[#111C1A]'>{currency} {dashData.earnings}</p>
+            <p className='text-xs text-[#526360]'>Earnings</p>
           </div>
         </div>
-        <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all'>
-          <img className='w-14' src={assets.appointments_icon} alt="" />
+        <div className='flex items-center gap-3 bg-white p-4 min-w-52 rounded-lg border border-[#DCE4E0]'>
+          <img className='w-12' src={assets.appointments_icon} alt="" />
           <div>
-            <p className='text-xl font-semibold text-gray-600'>{dashData.appointments}</p>
-            <p className='text-gray-400'>Appointments</p>
+            <p className='text-xl font-semibold text-[#111C1A]'>{dashData.appointments}</p>
+            <p className='text-xs text-[#526360]'>Appointments</p>
           </div>
         </div>
-        <div className='flex items-center gap-2 bg-white p-4 min-w-52 rounded border-2 border-gray-100 cursor-pointer hover:scale-105 transition-all'>
-          <img className='w-14' src={assets.patients_icon} alt="" />
+        <div className='flex items-center gap-3 bg-white p-4 min-w-52 rounded-lg border border-[#DCE4E0]'>
+          <img className='w-12' src={assets.patients_icon} alt="" />
           <div>
-            <p className='text-xl font-semibold text-gray-600'>{dashData.patients}</p>
-            <p className='text-gray-400'>Patients</p></div>
+            <p className='text-xl font-semibold text-[#111C1A]'>{dashData.patients}</p>
+            <p className='text-xs text-[#526360]'>Patients</p></div>
         </div>
       </div>
 
-      <div className='bg-white'>
-        <div className='flex items-center gap-2.5 px-4 py-4 mt-10 rounded-t border'>
+      <div className='bg-white rounded-lg border border-[#DCE4E0] mt-8 overflow-hidden'>
+        <div className='flex items-center gap-2.5 px-5 py-3.5 border-b border-[#DCE4E0] bg-[#F8FAF9]'>
           <img src={assets.list_icon} alt="" />
-          <p className='font-semibold'>Latest Bookings</p>
+          <p className='font-semibold text-sm text-[#111C1A]'>Latest Bookings</p>
         </div>
 
-        <div className='pt-4 border border-t-0'>
+        <div className='divide-y divide-[#EEF2F0]'>
           {dashData.latestAppointments.slice(0, 5).map((item, index) => (
             <div className='flex items-center px-6 py-3 gap-3 hover:bg-gray-100' key={index}>
               <img className='rounded-full w-10' src={item.userData.image} alt="" />

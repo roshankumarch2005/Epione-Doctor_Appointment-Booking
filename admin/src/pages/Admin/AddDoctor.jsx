@@ -164,7 +164,7 @@ const AddDoctor = () => {
           <textarea onChange={e => setAbout(e.target.value)} value={about} className='w-full px-4 pt-2 border rounded' rows={5} placeholder='write about doctor'></textarea>
         </div>
 
-        <button type='submit' className='bg-primary px-10 py-3 mt-4 text-white rounded-full'>Add doctor</button>
+        <button type='submit' className='bg-[#0D5C54] hover:bg-[#09413B] px-8 py-2.5 mt-4 text-white text-sm font-medium rounded-md transition'>Add doctor</button>
 
       </div>
 

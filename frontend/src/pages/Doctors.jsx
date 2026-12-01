@@ -1,54 +1,130 @@
-import React, { useCallback, useContext, useState, useEffect } from 'react'
+import React, { useContext, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
-
-
+import { specialityData } from '../assets/assets'
+import DoctorCard from '../components/DoctorCard'
 
 const Doctors = () => {
-
   const { speciality } = useParams()
-  const [filterDoc, setFilterDoc] = useState([])
   const [showFilter, setShowFilter] = useState(false)
-  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('')
+  const [onlyAvailable, setOnlyAvailable] = useState(false)
+  const navigate = useNavigate()
 
-  const { doctors } = useContext(AppContext)
-  const applyFilter = useCallback(() => {
-    if (speciality) {
-      setFilterDoc(doctors.filter(doc => doc.speciality === speciality))
-    } else {
-      setFilterDoc(doctors)
-    }
-  }, [doctors, speciality])
-  useEffect(() => {
-    applyFilter()
-  }, [applyFilter])
+  const { doctors, currencySymbol } = useContext(AppContext)
+
+  const filteredDoctors = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    return doctors.filter((doc) => {
+      const matchesSpeciality = !speciality || doc.speciality === speciality
+      const matchesAvailability = !onlyAvailable || doc.available
+      const matchesQuery =
+        !query ||
+        doc.name?.toLowerCase().includes(query) ||
+        doc.speciality?.toLowerCase().includes(query) ||
+        doc.degree?.toLowerCase().includes(query)
+      return matchesSpeciality && matchesAvailability && matchesQuery
+    })
+  }, [doctors, speciality, onlyAvailable, searchQuery])
 
   return (
-    <div>
-      <p className='text-gray-600'>Browse through the doctors specialist.</p>
-      <div className='flex flex-col sm:flex-row items-start gap-5 mt-5'>
-        <button onClick={() => setShowFilter(!showFilter)} className={`py-1 px-3 border rounded text-sm  transition-all sm:hidden ${showFilter ? 'bg-primary text-white' : ''}`}>Filters</button>
-        <div className={`flex-col gap-4 text-sm text-gray-600 ${showFilter ? 'flex' : 'hidden sm:flex'}`}>
-          <p onClick={() => speciality === 'General physician' ? navigate('/doctors') : navigate('/doctors/General physician')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${speciality === 'General physician' ? 'bg-[#E2E5FF] text-black ' : ''}`}>General physician</p>
-          <p onClick={() => speciality === 'Gynecologist' ? navigate('/doctors') : navigate('/doctors/Gynecologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${speciality === 'Gynecologist' ? 'bg-[#E2E5FF] text-black ' : ''}`}>Gynecologist</p>
-          <p onClick={() => speciality === 'Dermatologist' ? navigate('/doctors') : navigate('/doctors/Dermatologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${speciality === 'Dermatologist' ? 'bg-[#E2E5FF] text-black ' : ''}`}>Dermatologist</p>
-          <p onClick={() => speciality === 'Pediatricians' ? navigate('/doctors') : navigate('/doctors/Pediatricians')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${speciality === 'Pediatricians' ? 'bg-[#E2E5FF] text-black ' : ''}`}>Pediatricians</p>
-          <p onClick={() => speciality === 'Neurologist' ? navigate('/doctors') : navigate('/doctors/Neurologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${speciality === 'Neurologist' ? 'bg-[#E2E5FF] text-black ' : ''}`}>Neurologist</p>
-          <p onClick={() => speciality === 'Gastroenterologist' ? navigate('/doctors') : navigate('/doctors/Gastroenterologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 pr-16 border border-gray-300 rounded transition-all cursor-pointer ${speciality === 'Gastroenterologist' ? 'bg-[#E2E5FF] text-black ' : ''}`}>Gastroenterologist</p>
+    <div className='py-8'>
+      <div className='flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DCE4E0] pb-6'>
+        <div>
+          <p className='font-mono-label text-[11px] uppercase tracking-wider text-[#0D5C54]'>
+            Clinician Directory
+          </p>
+          <h1 className='font-serif-display mt-1 text-3xl text-[#111C1A]'>
+            {speciality ? speciality : 'All Specialists'}
+          </h1>
         </div>
-        <div className='w-full grid grid-cols-auto gap-4 gap-y-6'>
-          {filterDoc.map((item, index) => (
-            <div onClick={() => { navigate(`/appointment/${item._id}`); scrollTo(0, 0) }} className='border border-[#C9D8FF] rounded-xl overflow-hidden cursor-pointer hover:translate-y-[-10px] transition-all duration-500' key={index}>
-              <img className='bg-[#EAEFFF]' src={item.image} alt="" />
-              <div className='p-4'>
-                <div className={`flex items-center gap-2 text-sm text-center ${item.available ? 'text-green-500' : "text-gray-500"}`}>
-                  <p className={`w-2 h-2 rounded-full ${item.available ? 'bg-green-500' : "bg-gray-500"}`}></p><p>{item.available ? 'Available' : "Not Available"}</p>
-                </div>
-                <p className='text-[#262626] text-lg font-medium'>{item.name}</p>
-                <p className='text-[#5C5C5C] text-sm'>{item.speciality}</p>
-              </div>
-            </div>
+
+        <div className='flex flex-wrap items-center gap-3'>
+          <input
+            type='text'
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder='Search doctor, degree...'
+            className='w-full sm:w-64 rounded-md border border-[#CBD6D1] bg-white px-3.5 py-2 text-sm text-[#111C1A] outline-none focus:border-[#0D5C54]'
+          />
+          <label className='flex items-center gap-2 rounded-md border border-[#DCE4E0] bg-white px-3 py-2 text-xs font-medium text-[#3B4C48] cursor-pointer'>
+            <input
+              type='checkbox'
+              checked={onlyAvailable}
+              onChange={(e) => setOnlyAvailable(e.target.checked)}
+              className='accent-[#0D5C54]'
+            />
+            Available only
+          </label>
+        </div>
+      </div>
+
+      <div className='mt-6 flex flex-col sm:flex-row items-start gap-6'>
+        <button
+          type='button'
+          onClick={() => setShowFilter(!showFilter)}
+          className={`rounded-md border px-4 py-1.5 text-sm font-medium sm:hidden ${
+            showFilter
+              ? 'border-[#0D5C54] bg-[#0D5C54] text-white'
+              : 'border-[#DCE4E0] bg-white text-[#111C1A]'
+          }`}
+        >
+          {showFilter ? 'Hide Departments' : 'Filter by Department'}
+        </button>
+
+        <aside
+          className={`w-full sm:w-56 shrink-0 flex-col gap-1.5 text-sm ${
+            showFilter ? 'flex' : 'hidden sm:flex'
+          }`}
+        >
+          <button
+            type='button'
+            onClick={() => navigate('/doctors')}
+            className={`w-full rounded-md border px-3.5 py-2 text-left font-medium transition ${
+              !speciality
+                ? 'border-[#0D5C54] bg-[#EBF4F1] text-[#0D5C54]'
+                : 'border-[#DCE4E0] bg-white text-[#526360] hover:border-[#0D5C54]'
+            }`}
+          >
+            All Departments
+          </button>
+          {specialityData.map((item) => (
+            <button
+              type='button'
+              key={item.speciality}
+              onClick={() =>
+                speciality === item.speciality
+                  ? navigate('/doctors')
+                  : navigate(`/doctors/${item.speciality}`)
+              }
+              className={`w-full rounded-md border px-3.5 py-2 text-left font-medium transition ${
+                speciality === item.speciality
+                  ? 'border-[#0D5C54] bg-[#EBF4F1] text-[#0D5C54]'
+                  : 'border-[#DCE4E0] bg-white text-[#526360] hover:border-[#0D5C54]'
+              }`}
+            >
+              {item.speciality}
+            </button>
           ))}
+        </aside>
+
+        <div className='flex-1 w-full'>
+          {filteredDoctors.length === 0 ? (
+            <div className='rounded-lg border border-dashed border-[#C7D3CE] bg-white p-10 text-center text-sm text-[#526360]'>
+              No doctors match your active filters.
+            </div>
+          ) : (
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'>
+              {filteredDoctors.map((item) => (
+                <DoctorCard
+                  key={item._id}
+                  doctor={item}
+                  currencySymbol={currencySymbol}
+                  showDegree
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -27,41 +27,38 @@ const Navbar = () => {
     location.pathname === '/doctor-dashboard'
 
   return (
-    <div className='flex justify-between items-center px-4 sm:px-10 py-3 border-b bg-white'>
+    <header className='flex justify-between items-center px-4 sm:px-8 py-3 border-b border-[#DCE4E0] bg-white'>
       <div className='flex items-center gap-3 text-xs'>
-
-        {/* Logo */}
         <img
           onClick={() => navigate('/')}
-          className='w-36 sm:w-40 cursor-pointer'
+          className='h-8 cursor-pointer'
           src={assets.admin_logo}
-          alt="Logo"
+          alt='Epione Clinical Console'
         />
 
-        {/* Role Label */}
-        <p className='border px-2.5 py-0.5 rounded-full border-gray-500 text-gray-600'>
+        <span className='border border-[#CFE0DA] bg-[#EBF4F1] text-[#0D5C54] font-semibold px-2.5 py-0.5 rounded'>
           {aToken ? 'Admin' : 'Doctor'}
-        </p>
+        </span>
 
-        {/* User Panel Button (visible on both dashboards) */}
         {isOnDashboard && (
           <button
+            type='button'
             onClick={goToUserPanel}
-            className='ml-2 text-white bg-primary hover:bg-gray-700 px-3 py-1.5 rounded-full text-xs'
+            className='ml-1 text-[#0D5C54] border border-[#CFE0DA] bg-white hover:bg-[#EBF4F1] px-3 py-1.5 rounded-md text-xs font-medium transition'
           >
-            User Panel
+            Patient Portal
           </button>
         )}
       </div>
 
-      {/* Logout */}
       <button
+        type='button'
         onClick={logout}
-        className='bg-primary text-white text-sm px-10 py-2 rounded-full'
+        className='bg-[#0D5C54] hover:bg-[#09413B] text-white text-xs font-medium px-5 py-2 rounded-md transition'
       >
-        Logout
+        Sign out
       </button>
-    </div>
+    </header>
   )
 }
 

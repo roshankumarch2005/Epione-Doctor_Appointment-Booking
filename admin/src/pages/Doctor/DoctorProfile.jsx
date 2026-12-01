@@ -99,8 +99,8 @@ const DoctorProfile = () => {
 
                     {
                         isEdit
-                            ? <button onClick={updateProfile} className='px-4 py-1 border border-primary text-sm rounded-full mt-5 hover:bg-primary hover:text-white transition-all'>Save</button>
-                            : <button onClick={() => setIsEdit(prev => !prev)} className='px-4 py-1 border border-primary text-sm rounded-full mt-5 hover:bg-primary hover:text-white transition-all'>Edit</button>
+                            ? <button onClick={updateProfile} className='px-5 py-2 border border-[#0D5C54] bg-[#0D5C54] text-white text-sm font-medium rounded-md mt-5 hover:bg-[#09413B] transition'>Save</button>
+                            : <button onClick={() => setIsEdit(prev => !prev)} className='px-5 py-2 border border-[#0D5C54] text-[#0D5C54] text-sm font-medium rounded-md mt-5 hover:bg-[#EBF4F1] transition'>Edit</button>
                     }
 
                 </div>
