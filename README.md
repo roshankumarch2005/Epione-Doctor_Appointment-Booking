@@ -1,14 +1,32 @@
-# Epione - Doctor Appointment Web App
+# Epione — Healthcare & Doctor Appointment Platform
 
-**Epione** is a full-stack web application designed to make healthcare more accessible by simplifying the process of booking doctor appointments. It offers three levels of login: **Patient**, **Doctor**, and **Admin**, each with distinct features tailored to their roles. The app integrates **Razorpay** alongside cash payments for seamless appointment checkout. Built using the **MERN stack** (MongoDB, Express.js, React.js, and Node.js), Epione provides an efficient, user-friendly experience for both patients and healthcare providers.
+**Epione** is a full-stack healthcare booking platform featuring three dedicated role portals (**Patient**, **Doctor**, and **Admin**), atomic slot reservation locking to prevent double-booking, Razorpay online payment verification alongside cash checkout, Cloudinary doctor image hosting, and a custom **Clinical Teal (`#0D5C54`)** interface.
+
+## Live Deployments
+
+- **Patient Portal (Vercel):** [https://epione-frontend.vercel.app](https://epione-frontend.vercel.app)
+- **Admin & Doctor Console (Vercel):** [https://epione-admin.vercel.app](https://epione-admin.vercel.app)
+- **Express API Backend (Render):** [https://epione-doctor-appointment-booking.onrender.com](https://epione-doctor-appointment-booking.onrender.com)
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React.js
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB
-- **Payment Gateways**: Razorpay
-- **Authentication**: JSON Web Token (JWT)
+- **Frontends (`frontend/`, `admin/`):** React, Vite, Tailwind CSS, Axios, React Toastify
+- **Backend (`backend/`):** Node.js, Express 5, Mongoose, JWT Auth, Bcrypt, Multer, Cloudinary, Razorpay
+- **Database:** MongoDB Atlas (`epione` database)
+
+## Architecture & Setup
+
+```text
+Epione/
+├── frontend/    # Patient booking portal (React + Vite)
+├── admin/       # Admin & Doctor management console (React + Vite)
+└── backend/     # Express REST API + MongoDB + Razorpay + Cloudinary
+```
+
+### Environment Variables
+- **`backend/.env`**: `MONGODB_URI`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET_KEY`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CURRENCY`
+- **`frontend/.env`**: `VITE_BACKEND_URL`, `VITE_RAZORPAY_KEY_ID`, `VITE_ADMIN_URL`
+- **`admin/.env`**: `VITE_BACKEND_URL`, `VITE_CURRENCY`, `VITE_FRONTEND_URL`
 
 ## 🔑 Key Features
 
