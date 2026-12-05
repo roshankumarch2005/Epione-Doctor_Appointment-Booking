@@ -8,6 +8,7 @@ import {
   enterWaitingRoom,
   postPatientMessage,
   shareConsultationByPatient,
+  getIceServers,
 } from '../controllers/consultController.js';
 import authUser from '../middlewares/authUser.js';
 import authConsultAccess from '../middlewares/authConsultAccess.js';
@@ -31,6 +32,7 @@ userRouter.post("/payment-razorpay", authUser, paymentRazorpay)
 userRouter.post("/verifyRazorpay", authUser, verifyRazorpay)
 userRouter.post("/razorpay-webhook", razorpayWebhook)
 userRouter.post("/triage", triageSymptoms)
+userRouter.get("/ice-servers", getIceServers)
 
 
  

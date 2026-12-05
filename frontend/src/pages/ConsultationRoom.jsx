@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import axios from 'axios'
 import { toast } from 'react-toastify'
@@ -31,6 +31,7 @@ const ConsultationRoom = () => {
   const [chatFile, setChatFile] = useState(null)
   const [sending, setSending] = useState(false)
   const [peerOnline, setPeerOnline] = useState(false)
+  const [peerVideoReady, setPeerVideoReady] = useState(false)
   const [peerTyping, setPeerTyping] = useState(false)
   const typingTimerRef = useRef(null)
   const chatEndRef = useRef(null)
@@ -81,11 +82,28 @@ const ConsultationRoom = () => {
     setSocket(sock)
 
     sock.on('connect', () => {
-      sock.emit('join:appointment', appointmentId)
+      sock.emit('join:appointment', appointmentId, (ack) => {
+        if (ack?.ok) {
+          setPeerOnline(Boolean(ack.doctorOnline))
+          setPeerVideoReady(Boolean(ack.doctorVideoReady))
+        }
+      })
+    })
+
+    sock.on('consult:presence', (p) => {
+      setPeerOnline(Boolean(p?.doctorOnline))
+      setPeerVideoReady(Boolean(p?.doctorVideoReady))
     })
 
     sock.on('consult:peer-joined', ({ role }) => {
       if (role === 'doctor') setPeerOnline(true)
+    })
+
+    sock.on('consult:peer-left', ({ role }) => {
+      if (role === 'doctor') {
+        setPeerOnline(false)
+        setPeerVideoReady(false)
+      }
     })
 
     sock.on('chat:message', (msg) => {
@@ -125,7 +143,16 @@ const ConsultationRoom = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const enterLobby = async () => {
+  const iceHeaders = useMemo(
+    () => ({
+      ...(token ? { token } : {}),
+      ...(inviteToken ? { invite: inviteToken } : {}),
+    }),
+    [token, inviteToken]
+  )
+
+  const enterLobby = async (silent = false) => {
+    const isSilent = silent === true
     try {
       const headers = {}
       if (token) headers.token = token
@@ -140,12 +167,12 @@ const ConsultationRoom = () => {
         setAppointment((prev) =>
           prev ? { ...prev, queueStatus: data.queueStatus } : prev
         )
-        toast.success('Entered virtual waiting room')
-      } else {
+        if (!isSilent) toast.success('Entered virtual waiting room')
+      } else if (!isSilent) {
         toast.error(data.message)
       }
     } catch (error) {
-      toast.error(error.message)
+      if (!isSilent) toast.error(error.message)
     }
   }
 
@@ -254,7 +281,7 @@ const ConsultationRoom = () => {
             appointment.queueStatus === 'scheduled' && (
               <button
                 type='button'
-                onClick={enterLobby}
+                onClick={() => enterLobby(false)}
                 className='rounded bg-[#0D5C54] px-4 py-2 text-xs font-semibold text-white hover:bg-[#09413B]'
               >
                 Check In to Waiting Room
@@ -300,7 +327,11 @@ const ConsultationRoom = () => {
               : 'Click "Check In to Waiting Room" when ready to notify the doctor.'}
           </div>
           <span className='font-mono-label text-[11px] text-[#0D5C54]'>
-            {peerOnline ? 'Doctor active in room' : 'Doctor offline / standby'}
+            {peerVideoReady
+              ? 'Doctor is live in video call'
+              : peerOnline
+              ? 'Doctor active in room'
+              : 'Doctor offline / standby'}
           </span>
         </div>
       )}
@@ -313,6 +344,19 @@ const ConsultationRoom = () => {
             appointmentId={appointmentId}
             role='user'
             remoteName={appointment.docData?.name || 'Doctor'}
+            peerOnline={peerOnline}
+            peerVideoReady={peerVideoReady}
+            iceServersUrl={`${backendUrl}/api/user/ice-servers`}
+            iceHeaders={iceHeaders}
+            onCallStarted={() => {
+              if (
+                !appointment.cancelled &&
+                !appointment.isCompleted &&
+                appointment.queueStatus === 'scheduled'
+              ) {
+                enterLobby(true)
+              }
+            }}
             canConnect={!appointment.cancelled && !appointment.isCompleted}
           />
 

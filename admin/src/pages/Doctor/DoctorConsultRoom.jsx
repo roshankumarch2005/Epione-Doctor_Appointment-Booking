@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { io } from 'socket.io-client'
@@ -27,6 +27,7 @@ const DoctorConsultRoom = () => {
   const [chatFile, setChatFile] = useState(null)
   const [sendingMsg, setSendingMsg] = useState(false)
   const [patientOnline, setPatientOnline] = useState(false)
+  const [patientVideoReady, setPatientVideoReady] = useState(false)
 
   // Live Scribe state
   const [transcript, setTranscript] = useState([])
@@ -101,11 +102,28 @@ const DoctorConsultRoom = () => {
     setSocket(sock)
 
     sock.on('connect', () => {
-      sock.emit('join:appointment', appointmentId)
+      sock.emit('join:appointment', appointmentId, (ack) => {
+        if (ack?.ok) {
+          setPatientOnline(Boolean(ack.patientOnline))
+          setPatientVideoReady(Boolean(ack.patientVideoReady))
+        }
+      })
+    })
+
+    sock.on('consult:presence', (p) => {
+      setPatientOnline(Boolean(p?.patientOnline))
+      setPatientVideoReady(Boolean(p?.patientVideoReady))
     })
 
     sock.on('consult:peer-joined', ({ role }) => {
       if (role === 'user') setPatientOnline(true)
+    })
+
+    sock.on('consult:peer-left', ({ role }) => {
+      if (role === 'user') {
+        setPatientOnline(false)
+        setPatientVideoReady(false)
+      }
     })
 
     sock.on('chat:message', (msg) => {
@@ -209,7 +227,13 @@ const DoctorConsultRoom = () => {
     setListening(true)
   }
 
-  const admitPatient = async () => {
+  const iceHeaders = useMemo(
+    () => (dToken ? { Authorization: `Bearer ${dToken}` } : null),
+    [dToken]
+  )
+
+  const admitPatient = async (silent = false) => {
+    const isSilent = silent === true
     try {
       const { data } = await axios.post(
         `${backendUrl}/api/doctor/appointment/${appointmentId}/admit`,
@@ -222,10 +246,10 @@ const DoctorConsultRoom = () => {
             ? { ...prev, queueStatus: data.queueStatus, callMeta: data.callMeta }
             : prev
         )
-        toast.success('Patient admitted into live consultation room')
+        if (!isSilent) toast.success('Patient admitted into live consultation room')
       }
     } catch (error) {
-      toast.error(error.message)
+      if (!isSilent) toast.error(error.message)
     }
   }
 
@@ -364,14 +388,18 @@ const DoctorConsultRoom = () => {
             appointment.queueStatus !== 'in-call' && (
               <button
                 type='button'
-                onClick={admitPatient}
+                onClick={() => admitPatient(false)}
                 className='rounded bg-[#0D5C54] px-4 py-2 text-xs font-semibold text-white hover:bg-[#09413B]'
               >
                 Admit Patient to Call
               </button>
             )}
           <span className='font-mono-label rounded border border-[#DCE4E0] bg-[#F8FAF9] px-2.5 py-1.5 text-[11px] text-[#526360]'>
-            {patientOnline ? 'Patient in room' : 'Patient waiting / offline'}
+            {patientVideoReady
+              ? 'Patient ready in video'
+              : patientOnline
+              ? 'Patient in room'
+              : 'Patient waiting / offline'}
           </span>
           {!appointment.cancelled && (
             <button
@@ -400,6 +428,19 @@ const DoctorConsultRoom = () => {
             appointmentId={appointmentId}
             role='doctor'
             remoteName={appointment.userData?.name || 'Patient'}
+            peerOnline={patientOnline}
+            peerVideoReady={patientVideoReady}
+            iceServersUrl={`${backendUrl}/api/doctor/ice-servers`}
+            iceHeaders={iceHeaders}
+            onCallStarted={() => {
+              if (
+                !appointment.cancelled &&
+                !appointment.isCompleted &&
+                appointment.queueStatus !== 'in-call'
+              ) {
+                admitPatient(true)
+              }
+            }}
             canConnect={!appointment.cancelled && !appointment.isCompleted}
           />
 

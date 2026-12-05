@@ -55,6 +55,56 @@ async function isAuthorizedForAppointment(identity, appointmentId) {
   return false;
 }
 
+async function getRoomPresence(room, excludeSocketId = null) {
+  if (!ioInstance) {
+    return {
+      doctorOnline: false,
+      patientOnline: false,
+      doctorVideoReady: false,
+      patientVideoReady: false,
+    };
+  }
+  const sockets = await ioInstance.in(room).fetchSockets();
+  let doctorOnline = false;
+  let patientOnline = false;
+  let doctorVideoReady = false;
+  let patientVideoReady = false;
+
+  for (const s of sockets) {
+    if (excludeSocketId && s.id === excludeSocketId) continue;
+    const role = s.data?.identity?.role;
+    const ready = Boolean(s.data?.videoReady);
+    if (role === "doctor") {
+      doctorOnline = true;
+      if (ready) doctorVideoReady = true;
+    } else if (role === "user") {
+      patientOnline = true;
+      if (ready) patientVideoReady = true;
+    }
+  }
+
+  return {
+    doctorOnline,
+    patientOnline,
+    doctorVideoReady,
+    patientVideoReady,
+  };
+}
+
+async function ensureJoinedRoom(socket, appointmentId) {
+  if (!appointmentId) return null;
+  const room = `appt:${appointmentId}`;
+  if (socket.rooms.has(room)) return room;
+
+  const ok = await isAuthorizedForAppointment(
+    socket.data.identity,
+    appointmentId,
+  );
+  if (!ok) return null;
+  await socket.join(room);
+  return room;
+}
+
 /**
  * Initializes Socket.IO for live slot sync, waiting room queue updates, WebRTC signaling, and consultation chat.
  */
@@ -65,10 +115,13 @@ export function initSocketServer(httpServer) {
       methods: ["GET", "POST"],
       credentials: true,
     },
+    pingInterval: 20000,
+    pingTimeout: 25000,
   });
 
   ioInstance.on("connection", (socket) => {
     socket.data.identity = extractSocketIdentity(socket.handshake);
+    socket.data.videoReady = false;
 
     socket.on("watch:doctor", (docId) => {
       if (docId) socket.join(`doc:${docId}`);
@@ -89,20 +142,34 @@ export function initSocketServer(httpServer) {
       }
 
       const room = `appt:${appointmentId}`;
-      socket.join(room);
-      if (typeof ack === "function") ack({ ok: true, role: socket.data.identity.role });
+      await socket.join(room);
+      const presence = await getRoomPresence(room);
 
+      if (typeof ack === "function") {
+        ack({
+          ok: true,
+          role: socket.data.identity.role,
+          ...presence,
+        });
+      }
+
+      ioInstance.to(room).emit("consult:presence", presence);
       socket.to(room).emit("consult:peer-joined", {
         role: socket.data.identity.role,
         at: Date.now(),
       });
     });
 
-    const relayToRoom = (eventName) => {
-      socket.on(eventName, ({ appointmentId, ...payload }) => {
-        if (!appointmentId) return;
-        const room = `appt:${appointmentId}`;
-        if (!socket.rooms.has(room)) return;
+    const relayToRoom = (eventName, onBeforeRelay = null) => {
+      socket.on(eventName, async (data = {}) => {
+        const { appointmentId, ...payload } = data || {};
+        const room = await ensureJoinedRoom(socket, appointmentId);
+        if (!room) return;
+
+        if (typeof onBeforeRelay === "function") {
+          await onBeforeRelay(room, payload);
+        }
+
         socket.to(room).emit(eventName, {
           ...payload,
           fromRole: socket.data.identity?.role,
@@ -110,13 +177,36 @@ export function initSocketServer(httpServer) {
       });
     };
 
-    relayToRoom("webrtc:ready");
+    relayToRoom("webrtc:ready", async (room, payload) => {
+      socket.data.videoReady = payload?.active !== false;
+      const presence = await getRoomPresence(room);
+      ioInstance.to(room).emit("consult:presence", presence);
+    });
+
+    relayToRoom("webrtc:hangup", async (room) => {
+      socket.data.videoReady = false;
+      const presence = await getRoomPresence(room);
+      ioInstance.to(room).emit("consult:presence", presence);
+    });
+
     relayToRoom("webrtc:offer");
     relayToRoom("webrtc:answer");
     relayToRoom("webrtc:ice");
     relayToRoom("webrtc:media-state");
-    relayToRoom("webrtc:hangup");
     relayToRoom("chat:typing");
+
+    socket.on("disconnecting", async () => {
+      socket.data.videoReady = false;
+      for (const room of socket.rooms) {
+        if (!room.startsWith("appt:")) continue;
+        const presence = await getRoomPresence(room, socket.id);
+        socket.to(room).emit("consult:presence", presence);
+        socket.to(room).emit("consult:peer-left", {
+          role: socket.data.identity?.role,
+          at: Date.now(),
+        });
+      }
+    });
   });
 
   return ioInstance;

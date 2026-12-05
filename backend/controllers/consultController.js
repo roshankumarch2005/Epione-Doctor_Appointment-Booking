@@ -701,3 +701,91 @@ export const shareConsultationByPatient = (req, res) =>
 
 export const shareConsultationByDoctor = (req, res) =>
   shareConsultationEmail({ req, res, actorRole: "doctor" });
+
+const BASE_STUN_SERVERS = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:stun1.l.google.com:19302" },
+  { urls: "stun:stun2.l.google.com:19302" },
+  { urls: "stun:stun.cloudflare.com:3478" },
+];
+
+let meteredIceCache = { servers: null, expiresAt: 0 };
+
+function extractBearerOrHeaderToken(req) {
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === "string" && authHeader.startsWith("Bearer ")) {
+    return authHeader.slice(7).trim();
+  }
+  return (req.headers.token || req.headers.invite || "").toString().trim();
+}
+
+/**
+ * Returns WebRTC STUN/TURN ICE server configuration scoped to signed-in users, doctors, or invite holders.
+ */
+export async function getIceServers(req, res) {
+  try {
+    const rawToken = extractBearerOrHeaderToken(req);
+    if (!rawToken) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+    try {
+      jwt.verify(rawToken, process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({ success: false, message: "Invalid token" });
+    }
+
+    const iceServers = [...BASE_STUN_SERVERS];
+    let hasTurn = false;
+
+    if (process.env.TURN_URLS && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) {
+      const urls = process.env.TURN_URLS.split(",")
+        .map((u) => u.trim())
+        .filter(Boolean);
+      if (urls.length) {
+        iceServers.push({
+          urls,
+          username: process.env.TURN_USERNAME.trim(),
+          credential: process.env.TURN_CREDENTIAL.trim(),
+        });
+        hasTurn = true;
+      }
+    }
+
+    if (process.env.METERED_APP_NAME && process.env.METERED_API_KEY) {
+      const now = Date.now();
+      if (meteredIceCache.servers && meteredIceCache.expiresAt > now) {
+        iceServers.push(...meteredIceCache.servers);
+        hasTurn = true;
+      } else {
+        try {
+          const appName = process.env.METERED_APP_NAME.trim();
+          const apiKey = process.env.METERED_API_KEY.trim();
+          const resp = await fetch(
+            `https://${appName}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(apiKey)}`,
+            { signal: AbortSignal.timeout(2500) },
+          );
+          if (resp.ok) {
+            const fetched = await resp.json();
+            if (Array.isArray(fetched) && fetched.length) {
+              const turnOnly = fetched.filter((item) =>
+                JSON.stringify(item.urls || "").includes("turn"),
+              );
+              meteredIceCache = {
+                servers: turnOnly.length ? turnOnly : fetched,
+                expiresAt: now + 10 * 60 * 1000,
+              };
+              iceServers.push(...meteredIceCache.servers);
+              hasTurn = true;
+            }
+          }
+        } catch (err) {
+          console.warn("Metered TURN lookup skipped:", err?.message || err);
+        }
+      }
+    }
+
+    res.json({ success: true, iceServers, hasTurn });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+}

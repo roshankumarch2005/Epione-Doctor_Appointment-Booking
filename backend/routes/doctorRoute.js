@@ -7,6 +7,7 @@ import {
   analyzeLiveScribe,
   finalizeConsultation,
   shareConsultationByDoctor,
+  getIceServers,
 } from '../controllers/consultController.js';
 import authDoctor from '../middlewares/authDoctor.js';
 import upload from '../middlewares/multer.js';
@@ -22,6 +23,7 @@ doctorRouter.post("/appointment/:id/message", authDoctor, upload.single('file'),
 doctorRouter.post("/appointment/:id/scribe/analyze", authDoctor, analyzeLiveScribe)
 doctorRouter.post("/appointment/:id/finalize-consult", authDoctor, finalizeConsultation)
 doctorRouter.post("/appointment/:id/share-email", authDoctor, shareConsultationByDoctor)
+doctorRouter.get("/ice-servers", getIceServers)
 doctorRouter.get("/list", doctorList)
 doctorRouter.post("/change-availability", authDoctor, changeAvailability)
 doctorRouter.post("/complete-appointment", authDoctor, appointmentComplete)
