@@ -1,4 +1,5 @@
 import express from 'express'
+import http from 'http'
 import cors from 'cors'
 import 'dotenv/config'
 import mongoose from 'mongoose'
@@ -7,17 +8,27 @@ import connectCloudinary from './config/cloudinary.js'
 import adminRouter from './routes/adminRoute.js'
 import doctorRouter from './routes/doctorRoute.js'
 import userRouter from './routes/userRoute.js'
+import { initSocketServer } from './realtime/socketServer.js'
+import { releaseExpiredHolds } from './services/slotHoldService.js'
 
 // app config
 const app = express()
+const server = http.createServer(app)
 const port = process.env.PORT || 4000
 
-// Connect to database (CALL THE FUNCTION)
+// Connect to database & Cloudinary
 connectDB()
 connectCloudinary()
 
+// Initialize WebSocket signaling & live queue hub
+initSocketServer(server)
+
 // middlewares
-app.use(express.json())
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf
+  }
+}))
 app.use(cors())
 
 // api endpoints
@@ -25,14 +36,12 @@ app.use('/api/admin', adminRouter)
 app.use('/api/doctor', doctorRouter)
 app.use("/api/user", userRouter)
 
-
 app.get("/", (req, res) => {
   res.send("API Working")
 });
 
 app.get('/test-db', (req, res) => {
   const state = mongoose.connection.readyState;
-  // 0 = disconnected, 1 = connected, 2 = connecting, 3 = disconnecting
   if (state === 1) {
     res.send('Database is connected');
   } else {
@@ -40,5 +49,11 @@ app.get('/test-db', (req, res) => {
   }
 });
 
+// Periodically expire unconfirmed 10-minute video payment holds
+setInterval(() => {
+  if (mongoose.connection.readyState === 1) {
+    releaseExpiredHolds().catch((err) => console.error('Hold sweep error:', err.message))
+  }
+}, 60 * 1000)
 
-app.listen(port, () => console.log(`Server started on PORT:${port}`))
+server.listen(port, () => console.log(`Server started on PORT:${port}`))

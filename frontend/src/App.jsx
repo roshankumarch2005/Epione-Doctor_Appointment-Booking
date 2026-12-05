@@ -8,6 +8,9 @@ import Contact from './pages/Contact'
 import MyProfile from './pages/MyProfile'
 import MyAppointment from './pages/MyAppointment'
 import Appointment from './Appointment'
+import SymptomTriage from './pages/SymptomTriage'
+import ConsultationRoom from './pages/ConsultationRoom'
+import CareGuide from './pages/CareGuide'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import { ToastContainer } from 'react-toastify'
@@ -29,6 +32,9 @@ const App = () => {
           <Route path='/my-profile' element={<MyProfile />} />
           <Route path='/my-appointments' element={<MyAppointment />} />
           <Route path='/appointment/:docId' element={<Appointment />} />
+          <Route path='/triage' element={<SymptomTriage />} />
+          <Route path='/consult/:appointmentId' element={<ConsultationRoom />} />
+          <Route path='/care-guide' element={<CareGuide />} />
         </Routes>
       </main>
       <Footer />

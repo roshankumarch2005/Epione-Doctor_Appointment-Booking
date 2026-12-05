@@ -207,6 +207,36 @@ const adminDashboard = async (req, res) => {
   }
 };
 
+// API for Admin to reset a clinician account password cleanly
+const resetDoctorPassword = async (req, res) => {
+  try {
+    const { docId, password } = req.body;
+    if (!docId || !password || password.length < 8) {
+      return res.json({
+        success: false,
+        message: "Password must be at least 8 characters",
+      });
+    }
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+    const updated = await doctorModel.findByIdAndUpdate(
+      docId,
+      { password: hashedPassword },
+      { new: true },
+    );
+    if (!updated) {
+      return res.json({ success: false, message: "Doctor not found" });
+    }
+    res.json({
+      success: true,
+      message: `Password updated for ${updated.name} (${updated.email})`,
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
 export {
   loginAdmin,
   addDoctor,
@@ -214,4 +244,5 @@ export {
   appointmentsAdmin,
   appointmentCancel,
   adminDashboard,
+  resetDoctorPassword,
 };

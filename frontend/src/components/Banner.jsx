@@ -34,12 +34,12 @@ const Banner = () => {
           <button
             type='button'
             onClick={() => {
-              navigate('/doctors')
+              navigate('/care-guide')
               window.scrollTo(0, 0)
             }}
             className='rounded-md border border-[#3C837B] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#09413B]'
           >
-            Find a doctor
+            Daily Care Guide
           </button>
         </div>
       </div>

@@ -106,6 +106,28 @@ const AdminContextProvider = (props) => {
     }
   }, [backendUrl, aToken]);
 
+  const resetDoctorPassword = useCallback(
+    async (docId, password) => {
+      try {
+        const { data } = await axios.post(
+          backendUrl + "/api/admin/reset-doctor-password",
+          { docId, password },
+          { headers: { aToken } }
+        );
+        if (data.success) {
+          toast.success(data.message);
+          return true;
+        }
+        toast.error(data.message);
+        return false;
+      } catch (error) {
+        toast.error(error.message);
+        return false;
+      }
+    },
+    [backendUrl, aToken]
+  );
+
   const value = {
     aToken,
     setAToken,
@@ -113,6 +135,7 @@ const AdminContextProvider = (props) => {
     doctors,
     getAllDoctors,
     changeAvailability,
+    resetDoctorPassword,
     appointments,
     setAppointments,
     getAllAppointments,

@@ -44,6 +44,16 @@ const Navbar = () => {
             </NavLink>
           </li>
           <li>
+            <NavLink to='/triage' className={navLinkClass}>
+              Symptom Triage
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to='/care-guide' className={navLinkClass}>
+              Care Guide
+            </NavLink>
+          </li>
+          <li>
             <NavLink to='/about' className={navLinkClass}>
               About
             </NavLink>
@@ -147,6 +157,12 @@ const Navbar = () => {
           </NavLink>
           <NavLink onClick={() => setShowMenu(false)} to='/doctors'>
             <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>Find Doctors</p>
+          </NavLink>
+          <NavLink onClick={() => setShowMenu(false)} to='/triage'>
+            <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>Symptom Triage</p>
+          </NavLink>
+          <NavLink onClick={() => setShowMenu(false)} to='/care-guide'>
+            <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>Care Guide</p>
           </NavLink>
           <NavLink onClick={() => setShowMenu(false)} to='/about'>
             <p className='px-3 py-2 rounded-md hover:bg-[#EBF4F1]'>About</p>

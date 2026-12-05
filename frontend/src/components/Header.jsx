@@ -34,10 +34,10 @@ const Header = () => {
             </a>
             <button
               type='button'
-              onClick={() => navigate('/doctors')}
+              onClick={() => navigate('/triage')}
               className='inline-flex items-center gap-2 rounded-md border border-[#B8CDC5] bg-white px-5 py-2.5 text-sm font-medium text-[#111C1A] transition hover:border-[#0D5C54]'
             >
-              View all doctors
+              Symptom Triage
             </button>
           </div>
 

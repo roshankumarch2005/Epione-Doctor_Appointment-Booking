@@ -1,22 +1,28 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AppContext } from './context/AppContext'
 import { assets } from './assets/assets'
 import RelatedDoctors from './components/RelatedDoctors'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import { createEpioneSocket } from './utils/socketClient'
 
 const Appointment = () => {
   const { docId } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const { doctors, currencySymbol, backendUrl, token, getDoctorsData } =
     useContext(AppContext)
   const daysOfWeek = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
+  const triageState = location.state || {}
+
   const [docInfo, setDocInfo] = useState(null)
   const [docSlots, setDocSlots] = useState([])
   const [slotIndex, setSlotIndex] = useState(0)
   const [slotTime, setSlotTime] = useState('')
+  const [mode, setMode] = useState('video')
+  const [visitReason, setVisitReason] = useState(triageState.triageReason || '')
 
   const fetchDocInfo = useCallback(async () => {
     const doc = doctors.find((item) => item._id === docId)
@@ -95,13 +101,28 @@ const Appointment = () => {
     try {
       const { data } = await axios.post(
         backendUrl + '/api/user/book-appointment',
-        { docId, slotDate, slotTime },
+        {
+          docId,
+          slotDate,
+          slotTime,
+          mode,
+          triageSummary: visitReason.trim()
+            ? {
+                reason: visitReason.trim(),
+                urgency: triageState.urgency || 'routine',
+              }
+            : null,
+        },
         { headers: { token } }
       )
       if (data.success) {
         toast.success(data.message)
         getDoctorsData()
-        navigate('/my-appointments')
+        if (mode === 'video' && data.appointmentId) {
+          navigate(`/consult/${data.appointmentId}`)
+        } else {
+          navigate('/my-appointments')
+        }
       } else {
         toast.error(data.message)
       }
@@ -110,6 +131,37 @@ const Appointment = () => {
       toast.error(error.message)
     }
   }
+
+  useEffect(() => {
+    if (!docId || !backendUrl) return
+    const sock = createEpioneSocket({ backendUrl, token: token || '', role: 'user' })
+    sock.on('connect', () => {
+      sock.emit('watch:doctor', docId)
+    })
+    sock.on('slot:updated', (payload) => {
+      if (payload?.docId === docId) {
+        getDoctorsData()
+      }
+    })
+    return () => {
+      sock.emit('unwatch:doctor', docId)
+      sock.disconnect()
+    }
+  }, [backendUrl, docId, getDoctorsData, token])
+
+  useEffect(() => {
+    if (!docSlots.length || !triageState?.preselectedSlot) return
+    const { slotDate: targetDate, slotTime: targetTime } = triageState.preselectedSlot
+    const dayIdx = docSlots.findIndex((dayList) => {
+      const d = dayList?.[0]?.datetime
+      if (!d) return false
+      return `${d.getDate()}_${d.getMonth() + 1}_${d.getFullYear()}` === targetDate
+    })
+    if (dayIdx >= 0) {
+      setSlotIndex(dayIdx)
+      setSlotTime(targetTime)
+    }
+  }, [docSlots, triageState?.preselectedSlot])
 
   useEffect(() => {
     if (doctors.length > 0) {
@@ -244,14 +296,66 @@ const Appointment = () => {
             )}
           </div>
 
-          <div className='mt-6 border-t border-[#EEF2F0] pt-5'>
-            <button
-              type='button'
-              onClick={bookAppointment}
-              className='rounded-md bg-[#0D5C54] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#09413B]'
-            >
-              Confirm Appointment
-            </button>
+          <div className='mt-6 border-t border-[#EEF2F0] pt-5 space-y-4'>
+            <div className='grid sm:grid-cols-2 gap-4'>
+              <div>
+                <p className='font-mono-label text-[11px] uppercase tracking-wider text-[#0D5C54] mb-2'>
+                  Consultation Mode
+                </p>
+                <div className='grid grid-cols-2 gap-2'>
+                  <button
+                    type='button'
+                    onClick={() => setMode('video')}
+                    className={`rounded-md border px-3 py-2 text-xs font-medium text-left transition ${
+                      mode === 'video'
+                        ? 'border-[#0D5C54] bg-[#EBF4F1] text-[#0D5C54]'
+                        : 'border-[#DCE4E0] bg-white text-[#526360] hover:border-[#0D5C54]'
+                    }`}
+                  >
+                    <p className='font-semibold'>Online Video</p>
+                    <p className='text-[11px] opacity-80'>WebRTC + AI Rx</p>
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => setMode('in-person')}
+                    className={`rounded-md border px-3 py-2 text-xs font-medium text-left transition ${
+                      mode === 'in-person'
+                        ? 'border-[#0D5C54] bg-[#EBF4F1] text-[#0D5C54]'
+                        : 'border-[#DCE4E0] bg-white text-[#526360] hover:border-[#0D5C54]'
+                    }`}
+                  >
+                    <p className='font-semibold'>In-Clinic Visit</p>
+                    <p className='text-[11px] opacity-80'>OPD desk visit</p>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <p className='font-mono-label text-[11px] uppercase tracking-wider text-[#0D5C54] mb-2'>
+                  Pre-Visit Note (Shared with Doctor)
+                </p>
+                <input
+                  type='text'
+                  value={visitReason}
+                  onChange={(e) => setVisitReason(e.target.value)}
+                  placeholder='Optional: brief symptom or follow-up reason...'
+                  className='w-full rounded-md border border-[#DCE4E0] bg-[#F8FAF9] px-3 py-2.5 text-xs text-[#111C1A] focus:border-[#0D5C54] focus:bg-white focus:outline-none'
+                />
+              </div>
+            </div>
+
+            <div className='flex flex-wrap items-center justify-between gap-3 pt-1'>
+              <button
+                type='button'
+                onClick={bookAppointment}
+                className='rounded-md bg-[#0D5C54] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#09413B]'
+              >
+                {mode === 'video' ? 'Book Video Consultation' : 'Confirm In-Clinic Visit'}
+              </button>
+              <span className='font-mono-label text-[11px] text-[#526360]'>
+                Real-time slot sync active
+              </span>
+            </div>
           </div>
         </div>
 

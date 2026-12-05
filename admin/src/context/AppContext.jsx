@@ -16,10 +16,11 @@ const months = [" ","Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep
 
 // Function to calculate the age eg. ( 20_01_2000 => 24 )
     const calculateAge = (dob) => {
-        const today = new Date()
+        if (!dob || dob === 'Not Selected') return '—'
         const birthDate = new Date(dob)
-        let age = today.getFullYear() - birthDate.getFullYear()
-        return age
+        if (Number.isNaN(birthDate.getTime())) return '—'
+        const today = new Date()
+        return today.getFullYear() - birthDate.getFullYear()
     }
 
   const value={

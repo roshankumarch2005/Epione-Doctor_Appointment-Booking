@@ -2,10 +2,11 @@ import React, { useContext, useEffect, useState } from 'react'
 import { AppContext } from '../context/AppContext'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const Login = () => {
   const { backendUrl, token, setToken } = useContext(AppContext)
+  const [searchParams] = useSearchParams()
   const [state, setState] = useState('Sign Up')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -46,9 +47,10 @@ const Login = () => {
 
   useEffect(() => {
     if (token) {
-      navigate('/')
+      const nextPath = searchParams.get('redirect')
+      navigate(nextPath && nextPath.startsWith('/') ? nextPath : '/')
     }
-  }, [token, navigate])
+  }, [token, navigate, searchParams])
 
   return (
     <div className='min-h-[75vh] flex items-center justify-center py-10'>

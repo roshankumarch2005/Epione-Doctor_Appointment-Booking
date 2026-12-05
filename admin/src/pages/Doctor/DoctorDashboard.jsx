@@ -1,12 +1,12 @@
-import React from 'react'
-import { useContext } from 'react'
-import { useEffect } from 'react'
+import React, { useContext, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { DoctorContext } from '../../context/DoctorContext'
 import { assets } from '../../assets/assets'
 import { AppContext } from '../../context/AppContext'
 
 const DoctorDashboard = () => {
 
+  const navigate = useNavigate()
   const { dToken, dashData, getDashData, cancelAppointment, completeAppointment } = useContext(DoctorContext)
   const { slotDateFormat, currency } = useContext(AppContext)
 
@@ -56,9 +56,23 @@ const DoctorDashboard = () => {
             <div className='flex items-center px-6 py-3 gap-3 hover:bg-gray-100' key={index}>
               <img className='rounded-full w-10' src={item.userData.image} alt="" />
               <div className='flex-1 text-sm'>
-                <p className='text-gray-800 font-medium'>{item.userData.name}</p>
-                <p className='text-gray-600 '>Booking on {slotDateFormat(item.slotDate)}</p>
+                <div className='flex items-center gap-2'>
+                  <p className='text-gray-800 font-medium'>{item.userData.name}</p>
+                  <span className='font-mono-label text-[10px] border border-[#CFE0DA] bg-[#EBF4F1] text-[#0D5C54] px-1.5 py-0.5 rounded'>
+                    {item.mode === 'video' ? 'VIDEO' : 'CLINIC'}
+                  </span>
+                </div>
+                <p className='text-gray-600 '>Booking on {slotDateFormat(item.slotDate)} · {item.slotTime}</p>
               </div>
+              {!item.cancelled && (
+                <button
+                  type='button'
+                  onClick={() => navigate(`/doctor-consult/${item._id}`)}
+                  className='rounded border border-[#0D5C54] bg-[#EBF4F1] px-2.5 py-1 text-xs font-semibold text-[#0D5C54] hover:bg-[#0D5C54] hover:text-white transition'
+                >
+                  {item.isCompleted ? 'Notes' : 'Consult'}
+                </button>
+              )}
               {item.cancelled
                 ? <p className='text-red-400 text-xs font-medium'>Cancelled</p>
                 : item.isCompleted

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs/promises";
 import validator from "validator";
 import bcrypt from "bcrypt";
@@ -7,6 +8,8 @@ import razorpay from "razorpay";
 import userModel from "../models/userModel.js";
 import doctorModel from "../models/doctorModel.js";
 import appointmentModel from "../models/appointmentModel.js";
+import { HOLD_TTL_MS, releaseExpiredHolds } from "../services/slotHoldService.js";
+import { emitSlotUpdate, emitToAppointment } from "../realtime/socketServer.js";
 
 const SLOT_DATE_REGEX = /^\d{1,2}_\d{1,2}_\d{4}$/;
 
@@ -151,7 +154,8 @@ const updateProfile = async (req, res) => {
 // API to book appointment atomically to prevent double-booking
 const bookAppointment = async (req, res) => {
   try {
-    const { userId, docId, slotDate, slotTime } = req.body;
+    await releaseExpiredHolds();
+    const { userId, docId, slotDate, slotTime, mode, triageSummary, holdForOnline } = req.body;
 
     if (!docId || !slotDate || !slotTime) {
       return res.json({
@@ -193,6 +197,9 @@ const bookAppointment = async (req, res) => {
     const docSnapshot = docData.toObject();
     delete docSnapshot.slots_booked;
 
+    const consultMode = mode === "video" ? "video" : "in-person";
+    const useHold = Boolean(holdForOnline);
+
     const appointmentData = {
       userId,
       docId,
@@ -202,11 +209,17 @@ const bookAppointment = async (req, res) => {
       slotTime,
       slotDate,
       date: Date.now(),
+      mode: consultMode,
+      queueStatus: "scheduled",
+      paymentStatus: useHold ? "pending_hold" : "cash",
+      holdExpiresAt: useHold ? Date.now() + HOLD_TTL_MS : null,
+      triageSummary: triageSummary || null,
     };
 
+    let savedAppointment;
     try {
       const newAppointment = new appointmentModel(appointmentData);
-      await newAppointment.save();
+      savedAppointment = await newAppointment.save();
     } catch (saveError) {
       // Roll back slot lock if appointment persistence fails
       await doctorModel.findByIdAndUpdate(docId, {
@@ -215,7 +228,19 @@ const bookAppointment = async (req, res) => {
       throw saveError;
     }
 
-    res.json({ success: true, message: "Appointment Booked" });
+    emitSlotUpdate(docId, {
+      docId,
+      slotDate,
+      slotTime,
+      action: "booked",
+    });
+
+    res.json({
+      success: true,
+      message: "Appointment Booked",
+      appointmentId: savedAppointment._id,
+      appointment: savedAppointment,
+    });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -243,11 +268,22 @@ const cancelAppointment = async (req, res) => {
       });
     }
 
-    await appointmentModel.findByIdAndUpdate(appointmentId, { cancelled: true });
+    await appointmentModel.findByIdAndUpdate(appointmentId, {
+      cancelled: true,
+      queueStatus: "cancelled",
+      holdExpiresAt: null,
+    });
 
     const { docId, slotDate, slotTime } = appointmentData;
     await doctorModel.findByIdAndUpdate(docId, {
       $pull: { [`slots_booked.${slotDate}`]: slotTime },
+    });
+
+    emitSlotUpdate(docId, {
+      docId,
+      slotDate,
+      slotTime,
+      action: "released",
     });
 
     res.json({ success: true, message: "Appointment Cancelled" });
@@ -306,16 +342,34 @@ const paymentRazorpay = async (req, res) => {
 // API to verify payment of razorpay
 const verifyRazorpay = async (req, res) => {
   try {
-    const { razorpay_order_id } = req.body;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
     if (!razorpay_order_id) {
       return res.json({ success: false, message: "Order ID is required" });
     }
 
+    if (razorpay_payment_id && razorpay_signature) {
+      const generated = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest("hex");
+      const genBuf = Buffer.from(generated, "utf8");
+      const sigBuf = Buffer.from(razorpay_signature, "utf8");
+      if (genBuf.length !== sigBuf.length || !crypto.timingSafeEqual(genBuf, sigBuf)) {
+        return res.json({ success: false, message: "Invalid Payment Signature" });
+      }
+    }
+
     const orderInfo = await razorpayInstance.orders.fetch(razorpay_order_id);
 
-    if (orderInfo.status === "paid") {
+    if (orderInfo.status === "paid" || (razorpay_payment_id && razorpay_signature)) {
       await appointmentModel.findByIdAndUpdate(orderInfo.receipt, {
         payment: true,
+        paymentStatus: "paid",
+        holdExpiresAt: null,
+      });
+      emitToAppointment(orderInfo.receipt, "payment:updated", {
+        payment: true,
+        paymentStatus: "paid",
       });
       res.json({ success: true, message: "Payment Successful" });
     } else {

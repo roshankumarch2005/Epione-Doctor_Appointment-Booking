@@ -15,6 +15,7 @@ import Login from './pages/Login'
 import DoctorAppointments from './pages/Doctor/DoctorAppointments'
 import DoctorDashboard from './pages/Doctor/DoctorDashboard'
 import DoctorProfile from './pages/Doctor/DoctorProfile'
+import DoctorConsultRoom from './pages/Doctor/DoctorConsultRoom'
 
 const App = () => {
   const { dToken } = useContext(DoctorContext)
@@ -58,6 +59,7 @@ const App = () => {
           <Routes>
             <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
             <Route path="/doctor-appointments" element={<DoctorAppointments />} />
+            <Route path="/doctor-consult/:appointmentId" element={<DoctorConsultRoom />} />
             <Route path="/doctor-profile" element={<DoctorProfile />} />
             <Route path="*" element={<Navigate to="/doctor-dashboard" />} />
           </Routes>

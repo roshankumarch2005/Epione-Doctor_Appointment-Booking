@@ -3,6 +3,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  font-size: 17.5px;
+}
+
 * {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -10,6 +14,10 @@
 body {
   background-color: #F6F8F7;
   color: #111C1A;
+}
+
+.font-mono-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 ::-webkit-scrollbar {

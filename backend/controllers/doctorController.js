@@ -2,6 +2,8 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import doctorModel from "../models/doctorModel.js";
 import appointmentModel from "../models/appointmentModel.js";
+import { releaseExpiredHolds } from "../services/slotHoldService.js";
+import { emitSlotUpdate, emitToAppointment } from "../realtime/socketServer.js";
 
 // Doctor login
 const loginDoctor = async (req, res) => {
@@ -61,9 +63,20 @@ const appointmentCancel = async (req, res) => {
       return res.json({ success: false, message: "Appointment already cancelled" });
     }
 
-    await appointmentModel.findByIdAndUpdate(appointmentId, { cancelled: true });
+    await appointmentModel.findByIdAndUpdate(appointmentId, {
+      cancelled: true,
+      queueStatus: "cancelled",
+      holdExpiresAt: null,
+    });
     await doctorModel.findByIdAndUpdate(docId, {
       $pull: { [`slots_booked.${appointment.slotDate}`]: appointment.slotTime },
+    });
+
+    emitSlotUpdate(docId, {
+      docId,
+      slotDate: appointment.slotDate,
+      slotTime: appointment.slotTime,
+      action: "released",
     });
 
     res.json({ success: true, message: "Appointment Cancelled" });
@@ -86,7 +99,14 @@ const appointmentComplete = async (req, res) => {
         .json({ success: false, message: "Invalid doctor or appointment" });
     }
 
-    await appointmentModel.findByIdAndUpdate(appointmentId, { isCompleted: true });
+    await appointmentModel.findByIdAndUpdate(appointmentId, {
+      isCompleted: true,
+      queueStatus: "completed",
+    });
+    emitToAppointment(appointmentId, "consult:state", {
+      queueStatus: "completed",
+      isCompleted: true,
+    });
     res.json({ success: true, message: "Appointment Completed" });
   } catch (error) {
     console.error(error);
@@ -97,6 +117,7 @@ const appointmentComplete = async (req, res) => {
 // Get all doctors (for frontend list)
 const doctorList = async (req, res) => {
   try {
+    await releaseExpiredHolds();
     const doctors = await doctorModel.find({}).select("-password -email");
     res.json({ success: true, doctors });
   } catch (error) {
