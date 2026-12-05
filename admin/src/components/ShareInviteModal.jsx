@@ -38,7 +38,9 @@ const ShareInviteModal = ({
           toast.success(data.message)
         } else {
           toast.info(
-            'Invite generated! Configure SMTP_USER/SMTP_PASS or click Open in Gmail below.'
+            data.fallbackReason
+              ? `Invite ready (${data.fallbackReason}) — click Send via Gmail Web or Copy Link below.`
+              : 'Invite generated! Configure SMTP_USER/SMTP_PASS or click Open in Gmail below.'
           )
         }
       } else {
@@ -138,7 +140,9 @@ const ShareInviteModal = ({
             >
               {isLiveEmail
                 ? `Email sent directly to ${shareResult.recipientEmail}`
-                : 'Notice: Auto-SMTP is not set in backend/.env yet, so this did NOT reach your real Gmail inbox automatically.'}
+                : shareResult.fallbackReason
+                  ? `Auto-email fell back (${shareResult.fallbackReason}) — your invite link is ready below.`
+                  : 'Notice: Auto-SMTP is not set in backend/.env yet, so this did NOT reach your real Gmail inbox automatically.'}
             </p>
 
             {!isLiveEmail && (

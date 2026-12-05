@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import nodemailer from "nodemailer";
 
 function buildEmailContent({
@@ -64,9 +65,82 @@ function buildEmailContent({
   return { subject, textBody, htmlBody, gmailComposeUrl, mailtoUrl };
 }
 
+function getVercelRelayUrl() {
+  if (process.env.MAIL_RELAY_URL) {
+    return process.env.MAIL_RELAY_URL.trim();
+  }
+  const envFrontend = (process.env.FRONTEND_URL || "").trim().replace(/\/+$/, "");
+  if (envFrontend.startsWith("https://")) {
+    return `${envFrontend}/api/relay-email`;
+  }
+  return "https://epione-frontend.vercel.app/api/relay-email";
+}
+
+async function sendViaVercelRelay({ toEmail, subject, textBody, htmlBody }) {
+  const smtpPass = (process.env.SMTP_PASS || "").trim();
+  const signingKey = (process.env.MAIL_RELAY_SECRET || smtpPass).trim();
+  if (!signingKey) {
+    throw new Error("Missing SMTP_PASS/MAIL_RELAY_SECRET for HTTPS relay");
+  }
+
+  const relayUrl = getVercelRelayUrl();
+  const timestamp = String(Date.now());
+  const payload = `${timestamp}:send:${toEmail}:${subject}`;
+  const signature = crypto
+    .createHmac("sha256", signingKey)
+    .update(payload)
+    .digest("hex");
+
+  const res = await fetch(relayUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-relay-timestamp": timestamp,
+      "x-relay-signature": signature,
+    },
+    body: JSON.stringify({
+      action: "send",
+      toEmail,
+      subject,
+      textBody,
+      htmlBody,
+    }),
+    signal: AbortSignal.timeout(12000),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.message || `Vercel relay HTTP ${res.status}`);
+  }
+  return data;
+}
+
+async function sendViaDirectSmtp({ toEmail, subject, textBody, htmlBody }) {
+  const port = Number(process.env.SMTP_PORT || 465);
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
+    connectionTimeout: 7000,
+    socketTimeout: 7000,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+
+  return transporter.sendMail({
+    from: process.env.MAIL_FROM || process.env.SMTP_USER,
+    to: toEmail,
+    subject,
+    text: textBody,
+    html: htmlBody,
+  });
+}
+
 /**
  * Dispatches consultation link via Resend HTTPS API (if RESEND_API_KEY is set),
- * SMTP/Gmail via Nodemailer (if SMTP_USER & SMTP_PASS are set), or Ethereal preview / compose fallback.
+ * Render-safe Vercel HTTPS-to-Gmail relay, direct Nodemailer SMTP, or Ethereal/compose fallback.
  */
 export async function sendConsultationInviteEmail(params) {
   const { subject, textBody, htmlBody, gmailComposeUrl, mailtoUrl } =
@@ -74,58 +148,113 @@ export async function sendConsultationInviteEmail(params) {
 
   // 1. Resend HTTPS API (works even when outbound SMTP ports 465/587 are blocked)
   if (process.env.RESEND_API_KEY) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.MAIL_FROM || "Epione Health <onboarding@resend.dev>",
-        to: [params.toEmail],
-        subject,
-        html: htmlBody,
-        text: textBody,
-      }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        deliveryMode: "resend",
-        messageId: data.id,
-        previewUrl: "",
-        gmailComposeUrl,
-        mailtoUrl,
-      };
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: process.env.MAIL_FROM || "Epione Health <onboarding@resend.dev>",
+          to: [params.toEmail],
+          subject,
+          html: htmlBody,
+          text: textBody,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return {
+          deliveryMode: "resend",
+          messageId: data.id,
+          previewUrl: "",
+          gmailComposeUrl,
+          mailtoUrl,
+        };
+      }
+    } catch (err) {
+      console.warn("Resend dispatch skipped:", err?.message || err);
     }
   }
 
-  // 2. Real SMTP via Nodemailer (Gmail App Password or custom SMTP)
-  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: Number(process.env.SMTP_PORT) === 465,
-      connectionTimeout: 8000,
-      socketTimeout: 8000,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-    const info = await transporter.sendMail({
-      from: process.env.MAIL_FROM || process.env.SMTP_USER,
-      to: params.toEmail,
-      subject,
-      text: textBody,
-      html: htmlBody,
-    });
+  // 2. Gmail/SMTP credentials: prefer HTTPS Vercel relay on Render (free tier blocks ports 25/465/587),
+  //    or run direct Nodemailer locally with automatic failover to HTTPS relay on timeout.
+  let smtpFailureReason = "";
+  const hasSmtpCreds = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+
+  if (hasSmtpCreds) {
+    const isRenderHost =
+      process.env.RENDER === "true" || Boolean(process.env.RENDER_EXTERNAL_URL);
+
+    if (isRenderHost) {
+      try {
+        const relayed = await sendViaVercelRelay({
+          toEmail: params.toEmail,
+          subject,
+          textBody,
+          htmlBody,
+        });
+        return {
+          deliveryMode: "smtp",
+          transport: relayed.transport || "vercel-https-relay",
+          messageId: relayed.messageId || null,
+          previewUrl: "",
+          gmailComposeUrl,
+          mailtoUrl,
+        };
+      } catch (relayErr) {
+        smtpFailureReason = relayErr?.message || "HTTPS SMTP relay failed";
+        console.warn("Vercel HTTPS relay failed on Render:", smtpFailureReason);
+      }
+    } else {
+      try {
+        const info = await sendViaDirectSmtp({
+          toEmail: params.toEmail,
+          subject,
+          textBody,
+          htmlBody,
+        });
+        return {
+          deliveryMode: "smtp",
+          transport: "direct-smtp",
+          messageId: info.messageId,
+          previewUrl: "",
+          gmailComposeUrl,
+          mailtoUrl,
+        };
+      } catch (directErr) {
+        smtpFailureReason = directErr?.message || "Direct SMTP failed";
+        console.warn("Direct SMTP failed, retrying via Vercel HTTPS relay:", smtpFailureReason);
+        try {
+          const relayed = await sendViaVercelRelay({
+            toEmail: params.toEmail,
+            subject,
+            textBody,
+            htmlBody,
+          });
+          return {
+            deliveryMode: "smtp",
+            transport: relayed.transport || "vercel-https-relay",
+            messageId: relayed.messageId || null,
+            previewUrl: "",
+            gmailComposeUrl,
+            mailtoUrl,
+          };
+        } catch (relayErr) {
+          smtpFailureReason = `${smtpFailureReason}; relay: ${relayErr?.message || "failed"}`;
+        }
+      }
+    }
+
     return {
-      deliveryMode: "smtp",
-      messageId: info.messageId,
+      deliveryMode: "compose-fallback",
+      messageId: null,
       previewUrl: "",
       gmailComposeUrl,
       mailtoUrl,
+      fallbackReason: smtpFailureReason,
     };
   }
 
