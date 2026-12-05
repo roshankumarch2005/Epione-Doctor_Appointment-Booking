@@ -104,8 +104,8 @@ const VideoCallPanel = ({
       if (wantCallRef.current && callState === 'connecting') {
         setConnectionHint(
           hasTurnRelay
-            ? 'Still negotiating NAT route — tap Reconnect Call if stalled.'
-            : 'Taking longer than usual across networks — if phone is on 4G/5G and laptop on Wi-Fi, try same Wi-Fi or tap Reconnect.'
+            ? 'Still negotiating NAT route. Tap Reconnect if stalled.'
+            : 'Taking longer than usual across networks. If phone is on 4G/5G and laptop on Wi-Fi, try the same Wi-Fi or tap Reconnect.'
         )
       }
     }, 9000)
@@ -210,12 +210,12 @@ const VideoCallPanel = ({
           setCamOff(true)
           setMicMuted(false)
           setMediaNotice(
-            'Camera unavailable or permission denied — connected with microphone only.'
+            'Camera unavailable or permission denied. Connected with microphone only.'
           )
           return audioOnly
         } catch {
           setMediaNotice(
-            'Camera and microphone permissions blocked — connected in listen/view-only mode.'
+            'Camera and microphone permissions blocked. Connected in listen/view-only mode.'
           )
           return null
         }
@@ -318,7 +318,7 @@ const VideoCallPanel = ({
           setCallState('connecting')
           setConnectionHint(
             hasTurnRelay
-              ? 'Media route failed — click Reconnect Call to restart ICE.'
+              ? 'Media route failed. Click Reconnect to restart ICE.'
               : 'Network NAT/firewall blocked direct video between phone & laptop. Connect both to the same Wi-Fi, or configure TURN keys on Render.'
           )
         }
@@ -625,7 +625,7 @@ const VideoCallPanel = ({
   const stageSub = !isCallActive && peerVideoReady
     ? 'Tap the green Join Video Call button below to share your camera and microphone.'
     : isCallActive && peerOnline && !peerVideoReady
-    ? `${remoteName} has this page open — ask them to tap "Join Video Call" on their device.`
+    ? `${remoteName} has this page open; ask them to tap "Join Video Call" on their device.`
     : isCallActive
     ? `ICE state: ${iceState}${hasTurnRelay ? ' · TURN relay enabled' : ' · STUN P2P'}`
     : 'Test your camera preview first or tap Join Video Call whenever ready.'
@@ -699,7 +699,7 @@ const VideoCallPanel = ({
         </div>
       )}
 
-      {/* Video Stage — remoteVideo stays mounted without display:none for mobile WebKit compatibility */}
+      {/* Keep remote <video> mounted without display:none so mobile WebKit decodes frames cleanly */}
       <div className='relative bg-[#111C1A] aspect-video w-full overflow-hidden'>
         <video
           ref={remoteVideoRef}

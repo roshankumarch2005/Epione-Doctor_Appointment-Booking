@@ -43,7 +43,7 @@ export function downloadAppointmentIcs(appointment) {
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(start)}`,
     `DTEND:${fmt(end)}`,
-    `SUMMARY:Epione Visit — ${docName} (${speciality})`,
+    `SUMMARY:Epione Visit: ${docName} (${speciality})`,
     `DESCRIPTION:Appointment Mode: ${appointment.mode || 'in-person'} | ID: ${appointment._id}`,
     `LOCATION:${location}`,
     'END:VEVENT',

@@ -12,7 +12,7 @@ function buildEmailContent({
   senderNote = "",
 }) {
   const readableDate = (slotDate || "").replace(/_/g, "/");
-  const subject = `Epione Video Consultation Link — ${doctorName} (${readableDate}, ${slotTime})`;
+  const subject = `Epione Video Consultation Link: ${doctorName} (${readableDate}, ${slotTime})`;
 
   const textBody = [
     `Hello ${recipientName},`,
@@ -146,7 +146,7 @@ export async function sendConsultationInviteEmail(params) {
   const { subject, textBody, htmlBody, gmailComposeUrl, mailtoUrl } =
     buildEmailContent(params);
 
-  // 1. Resend HTTPS API (works even when outbound SMTP ports 465/587 are blocked)
+    // Resend HTTPS API avoids blocked SMTP ports on free-tier hosts
   if (process.env.RESEND_API_KEY) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
@@ -179,8 +179,7 @@ export async function sendConsultationInviteEmail(params) {
     }
   }
 
-  // 2. Gmail/SMTP credentials: prefer HTTPS Vercel relay on Render (free tier blocks ports 25/465/587),
-  //    or run direct Nodemailer locally with automatic failover to HTTPS relay on timeout.
+  // Use the signed Vercel HTTPS relay on Render since free-tier hosts block SMTP ports; locally try direct SMTP first.
   let smtpFailureReason = "";
   const hasSmtpCreds = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
 
@@ -258,7 +257,7 @@ export async function sendConsultationInviteEmail(params) {
     };
   }
 
-  // 3. Dev preview fallback: Ethereal SMTP (with short timeout) or direct Gmail/Mailto compose
+  // Dev fallback: Ethereal preview or direct mailto/Gmail compose links
   try {
     const testAccount = await Promise.race([
       nodemailer.createTestAccount(),

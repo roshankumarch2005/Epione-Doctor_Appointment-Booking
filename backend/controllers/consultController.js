@@ -679,8 +679,8 @@ async function shareConsultationEmail({ req, res, actorRole }) {
       message: isLiveDelivered
         ? `Consultation link emailed to ${rawEmail}`
         : mailResult.fallbackReason
-          ? `Auto-send fallback (${mailResult.fallbackReason}) — use Copy Invite Link or Send via Gmail Web below`
-          : `Invite link ready — SMTP credentials not configured in backend/.env (use Gmail Web button or add SMTP/Resend keys)`,
+          ? `Auto-send fallback (${mailResult.fallbackReason}). Use Copy Invite Link or Send via Gmail Web below`
+          : `Invite link ready. SMTP credentials not configured in backend/.env (use Gmail Web button or add SMTP/Resend keys)`,
       recipientEmail: rawEmail,
       consultUrl,
       deliveryMode: mailResult.deliveryMode,

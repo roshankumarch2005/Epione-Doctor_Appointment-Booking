@@ -95,7 +95,7 @@ const DoctorsList = () => {
                   Doctor Credentials
                 </p>
                 <h2 className='text-lg font-semibold text-[#111C1A]'>
-                  Set Password — {resetTarget.name}
+                  Set Password: {resetTarget.name}
                 </h2>
               </div>
               <button

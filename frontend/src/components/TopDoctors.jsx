@@ -32,7 +32,7 @@ const TopDoctors = () => {
 
       {doctors.length === 0 ? (
         <div className='mt-6 rounded-lg border border-dashed border-[#C7D3CE] bg-white p-8 text-center text-sm text-[#526360]'>
-          Loading doctor directory from backend — ensure the Epione API server
+          Loading doctor directory from backend. Make sure the Epione API server
           is running if this persists.
         </div>
       ) : (

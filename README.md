@@ -1,129 +1,65 @@
-# Epione — Healthcare & Doctor Appointment Platform
+# Epione Health - Teleconsultation & Appointment Platform
 
-**Epione** is a full-stack healthcare booking platform featuring three dedicated role portals (**Patient**, **Doctor**, and **Admin**), atomic slot reservation locking to prevent double-booking, Razorpay online payment verification alongside cash checkout, Cloudinary doctor image hosting, and a custom **Clinical Teal (`#0D5C54`)** interface.
+Epione is a full-stack healthcare appointment and teleconsultation platform with separate portals for **Patients**, **Doctors**, and **Admins**. It covers slot reservation locking, Razorpay and cash payments, real-time consultation chat and WebRTC video rooms, live clinical note drafting, symptom triage, and a daily wellness and chronic-care guide.
 
 ## Live Deployments
 
 - **Patient Portal (Vercel):** [https://epione-frontend.vercel.app](https://epione-frontend.vercel.app)
 - **Admin & Doctor Console (Vercel):** [https://epione-admin.vercel.app](https://epione-admin.vercel.app)
-- **Express API Backend (Render):** [https://epione-doctor-appointment-booking.onrender.com](https://epione-doctor-appointment-booking.onrender.com)
+- **Express API & Socket.IO Backend (Render):** [https://epione-doctor-appointment-booking.onrender.com](https://epione-doctor-appointment-booking.onrender.com)
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-- **Frontends (`frontend/`, `admin/`):** React, Vite, Tailwind CSS, Axios, React Toastify
-- **Backend (`backend/`):** Node.js, Express 5, Mongoose, JWT Auth, Bcrypt, Multer, Cloudinary, Razorpay
-- **Database:** MongoDB Atlas (`epione` database)
+- **Frontends (`frontend/`, `admin/`):** React 19, Vite, Tailwind CSS, Axios, Socket.IO Client, React Toastify
+- **Backend (`backend/`):** Node.js, Express 5, Mongoose, Socket.IO, JWT, Bcrypt, Multer, Nodemailer, Cloudinary, Razorpay
+- **Database:** MongoDB Atlas (`epione`)
 
-## Architecture & Setup
+## Repository Structure
 
 ```text
 Epione/
-├── frontend/    # Patient booking portal (React + Vite)
-├── admin/       # Admin & Doctor management console (React + Vite)
-└── backend/     # Express REST API + MongoDB + Razorpay + Cloudinary
+├── frontend/    # Patient portal (booking, triage, care guide, consultation room, Vercel /api relay)
+├── admin/       # Admin & Doctor portal (analytics, doctor management, doctor consult & scribe room)
+└── backend/     # Express REST API, Socket.IO server, MongoDB models, mail & AI helpers
 ```
 
-### Environment Variables
-- **`backend/.env`**: `MONGODB_URI`, `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET_KEY`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CURRENCY`
-- **`frontend/.env`**: `VITE_BACKEND_URL`, `VITE_RAZORPAY_KEY_ID`, `VITE_ADMIN_URL`
-- **`admin/.env`**: `VITE_BACKEND_URL`, `VITE_CURRENCY`, `VITE_FRONTEND_URL`
+## Environment Variables
 
-## 🔑 Key Features
+### `backend/.env`
+- **Core:** `PORT`, `MONGODB_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CURRENCY`
+- **Media & Payments:** `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
+- **Email Invites:** `SMTP_USER`, `SMTP_PASS` (uses direct Nodemailer locally, or signs requests to the Vercel HTTPS relay when running on Render)
+- **Optional LLM Inference:** `GROQ_API_KEY` or `GEMINI_API_KEY` (falls back to keyword rules when unset)
+- **Optional WebRTC TURN Relay:** `METERED_APP_NAME`, `METERED_API_KEY` (or `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL`)
+- **Optional URLs:** `FRONTEND_URL`, `MAIL_RELAY_URL`, `MAIL_RELAY_SECRET`
 
-### 1. Three-Level Authentication
+### `frontend/.env`
+- `VITE_BACKEND_URL`, `VITE_RAZORPAY_KEY_ID`, `VITE_ADMIN_URL`
+- **Vercel serverless relay (`epione-frontend`):** `SMTP_USER`, `SMTP_PASS`
 
-- **Patient Login**: 
-  - Patients can sign up, log in, and book appointments with doctors.
-  - Manage appointments (view, cancel, or reschedule).
-  - Secure payment options available (cash or Razorpay).
-  - User profile with editable information (name, email, address, gender, birthday, profile picture).
+### `admin/.env`
+- `VITE_BACKEND_URL`, `VITE_CURRENCY`, `VITE_FRONTEND_URL`
 
-- **Doctor Login**:
-  - Doctors can log in and manage appointments.
-  - Dashboard displays earnings, number of patients, number of appointments, and latest bookings.
-  - Update profile details (description, fees, address, availability status).
-  - View appointment details (patient info, payment mode, appointment status).
+## Key Features
 
-- **Admin Login**:
-  - Admins can create and manage doctor profiles.
-  - Dashboard with analytics: total doctors, total appointments, total patients, and recent bookings.
-  - Add new doctors (image, specialty, degree, experience, address, fees, etc.).
-  - View and manage all appointments (cancel or mark as completed).
+### 1. Appointment Booking & Payments
+- Patients can filter specialists across 6 departments, inspect available date/time slots, and book either **In-Person** or **Video Consult** visits.
+- Unpaid video bookings hold the slot briefly to prevent double-booking during Razorpay checkout, syncing availability updates over Socket.IO.
+- Supports **My Appointments** management (view status, reschedule, cancel, download `.ics` calendar file, or pay online via Razorpay).
 
-## 🏠 Home Page
+### 2. Teleconsultation Room & Live Queue
+- Dedicated rooms for both patient (`/consult/:id`) and clinician (`/doctor-consult/:id`) connected via Socket.IO.
+- **Virtual OPD Queue:** Patients can check in to the waiting room to see queue position and estimated wait time; doctors admit patients into the active call.
+- **Real-Time Chat & Attachments:** Exchange messages and upload lab reports or photos (stored on Cloudinary) with instant Socket.IO sync.
+- **WebRTC Video & Audio:** Peer-to-peer video panel with local camera test preview, mic/camera toggles, front/back camera switching, fullscreen mode, incoming-call accept banner, and dynamic `/ice-servers` config.
+- **Email Call Invite Sharing:** Generate scoped 24-hour consultation invite links and email them via Nodemailer or Vercel HTTPS relay (`/api/relay-email`), alongside one-click copy and Gmail compose links.
 
-- Features a user-friendly layout where users can:
-  - **Search for doctors** based on specialties.
-  - **View top doctors** and their profiles.
-  - Explore additional sections: About Us, Delivery Information, Privacy Policy, and Get in Touch.
-- **Footer** includes navigation links: Home, About Us, Delivery Info, Privacy Policy, Contact Us.
+### 3. Clinical Notes, Triage & Care Guide
+- **Symptom Triage (`/triage`):** Evaluates patient-reported symptoms, flags urgent warning terms, recommends a matching specialty, and lists available doctors with upcoming slots (uses Groq/Gemini tool calling when an API key is configured, or rule-based matching otherwise).
+- **Doctor Live Scribe & SOAP/Rx (`/doctor-consult/:id`):** Web Speech voice capture or manual dialogue logging, longitudinal summary from prior visits, editable SOAP notes and prescription list published directly to the patient room (`Summary & Rx`), and printable records.
+- **Care Guide (`/care-guide`):** Organized daily health routines (hydration, sleep, yoga/pranayama, meals), condition-specific schedules (diabetes/sugar, blood pressure, cholesterol, acidity, migraine, PCOS), and age-group health guides with local habit checklist tracking.
 
-## 🩺 All Doctors Page
-
-- Lists all available doctors.
-- Users can **filter doctors by specialty**.
-- Clicking on a doctor's profile redirects to the **Doctor Appointment Page**.
-
-## 📄 About Page
-
-- Provides information about **Epione’s vision** and mission.
-- **Why Choose Us** section highlights:
-  - **Efficiency**: Streamlined appointment process.
-  - **Convenience**: Online booking and payment.
-  - **Personalization**: Tailored experience based on user preferences.
-- Footer section with additional links.
-
-## 📞 Contact Page
-
-- Contains **office address** and contact details.
-- Section to explore job opportunities.
-- Footer navigation links.
-
-## 📅 Doctor Appointment Page
-
-- Displays detailed information about the selected doctor:
-  - **Profile picture, qualification, experience**, and a brief description.
-  - **Appointment booking form**: Choose date, time, and payment method.
-  - Payment options: **Cash or Razorpay**.
-  - **Related doctors** section at the bottom.
-- Users need to **create an account or log in** before booking an appointment.
-
-## 👤 User Profile
-
-- Accessible after login.
-- Users can view and edit their profile:
-  - **Upload profile picture**.
-  - Update **name, email, address, gender, and birthday**.
-- View list of upcoming and past appointments.
-- **Logout** option available.
-
-## 🗄️ Admin Panel
-
-- **Dashboard**:
-  - Displays statistics: **Number of doctors**, **appointments**, **patients**, and **latest bookings**.
-  - Option to **cancel bookings** if needed.
-- **Add Doctor**:
-  - Form to add a new doctor profile (image, specialty, email, password, degree, address, experience, fees, description).
-- **Doctor List**:
-  - View all registered doctors with options to edit or delete profiles.
-- **Appointments**:
-  - List of all appointments including patient name, age, date, time, doctor name, fees.
-  - Admin actions: **Cancel** or **Mark as Completed**.
-
-## 🩺 Doctor Dashboard
-
-- **Earnings Overview**:
-  - Total earnings from completed appointments.
-- **Appointments List**:
-  - View detailed list of patient appointments (name, age, date, time, payment mode, status).
-  - Actions: **Mark appointment as completed** or **Cancel appointment**.
-- **Profile Management**:
-  - Doctors can update their **profile information**, including description, fees, address, and availability status.
-
-## 💳 Payment Integration
-
-- Supports multiple payment methods:
-  - **Cash Payment**
-  - **Razorpay Integration**
-- Ensures a secure and smooth payment experience for users.
----
+### 4. Role Portals & Admin Tools
+- **Patient Portal:** Browse doctors, book/manage visits, run triage, read the care guide, and join consultations.
+- **Doctor Console:** View schedule and earnings, open patient consult rooms, admit patients, draft SOAP/Rx summaries, and update fee/availability settings.
+- **Admin Console:** Add/remove doctors, view platform stats, inspect all appointments, and reset or assign doctor login passwords from the Doctors List.

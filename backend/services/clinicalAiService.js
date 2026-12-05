@@ -267,7 +267,7 @@ After calling the tool, respond ONLY in valid JSON matching:
   "recommendedSpeciality": "one of the 6 valid specialities",
   "reasoning": "1-2 concise sentences explaining why this department fits",
   "intakeQuestions": ["short follow-up question 1", "short follow-up question 2"],
-  "disclaimer": "Educational triage guidance only — consult a licensed clinician."
+  "disclaimer": "Educational triage guidance only. Consult a licensed clinician."
 }`,
     },
     {
@@ -564,7 +564,7 @@ Respond ONLY in valid JSON:
     prescription: rx,
     patientChecklist: rx.length
       ? rx.map(
-          (r) => `Take ${r.medicine} (${r.dosage}) — ${r.frequency}, ${r.instructions}.`,
+          (r) => `Take ${r.medicine} (${r.dosage}), ${r.frequency}, ${r.instructions}.`,
         )
       : ["Monitor symptoms daily and hydrate adequately."],
     redFlags: [
@@ -582,7 +582,7 @@ export async function summarizePatientHistory({ pastAppointments = [] }) {
     return {
       totalPriorVisits: 0,
       briefBullets: [
-        "First recorded visit with Epione clinic — no prior consultation notes on file.",
+        "First recorded visit with Epione clinic; no prior consultation notes on file.",
       ],
     };
   }

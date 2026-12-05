@@ -104,8 +104,8 @@ const VideoCallPanel = ({
       if (wantCallRef.current && callState === 'connecting') {
         setConnectionHint(
           hasTurnRelay
-            ? 'Still negotiating NAT route — click Reconnect if stalled.'
-            : 'Taking longer than usual across networks — if patient is on 4G/5G and laptop on Wi-Fi, connect both to same Wi-Fi or add free TURN keys on Render.'
+            ? 'Still negotiating NAT route. Click Reconnect if stalled.'
+            : 'Taking longer than usual across networks. If patient is on 4G/5G and laptop on Wi-Fi, connect both to the same Wi-Fi or add TURN keys on Render.'
         )
       }
     }, 9000)
@@ -210,12 +210,12 @@ const VideoCallPanel = ({
           setCamOff(true)
           setMicMuted(false)
           setMediaNotice(
-            'Camera unavailable or permission denied — connected with microphone only.'
+            'Camera unavailable or permission denied. Connected with microphone only.'
           )
           return audioOnly
         } catch {
           setMediaNotice(
-            'Camera and microphone permissions blocked — connected in listen/view-only mode.'
+            'Camera and microphone permissions blocked. Connected in listen/view-only mode.'
           )
           return null
         }
@@ -318,7 +318,7 @@ const VideoCallPanel = ({
           setCallState('connecting')
           setConnectionHint(
             hasTurnRelay
-              ? 'Media route failed — click Reconnect to restart ICE.'
+              ? 'Media route failed. Click Reconnect to restart ICE.'
               : 'Network NAT/firewall blocked direct P2P video across devices. Connect both to same Wi-Fi, or add TURN keys on Render.'
           )
         }
@@ -622,7 +622,7 @@ const VideoCallPanel = ({
   const stageSub = !isCallActive && peerVideoReady
     ? 'Click Accept & Join Video below to connect immediately.'
     : isCallActive && peerOnline && !peerVideoReady
-    ? `${remoteName} is in this room — once they click Join Video Call, video pairs automatically.`
+    ? `${remoteName} is in this room; once they click Join Video Call, video pairs automatically.`
     : isCallActive
     ? `ICE state: ${iceState}${hasTurnRelay ? ' · TURN relay enabled' : ' · STUN P2P'}`
     : 'Test your camera preview or click Start Video Call to begin.'

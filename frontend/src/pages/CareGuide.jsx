@@ -97,7 +97,7 @@ const CareGuide = () => {
             </h1>
             <p className='mt-2.5 text-sm leading-relaxed text-[#455653]'>
               Practical daily routines covering hydration, yoga, blood sugar &amp; BP
-              control, digestion, and age-specific behavior—organized clearly so
+              control, digestion, and age-specific behavior, organized clearly so
               patients know what to practice between clinic visits.
             </p>
           </div>
@@ -345,7 +345,7 @@ const CareGuide = () => {
               </div>
 
               <div className='rounded border border-red-200 bg-red-50 p-4 text-sm text-red-900'>
-                <p className='font-semibold'>Warning Signs — Seek Prompt Care</p>
+                <p className='font-semibold'>Warning Signs: Seek Prompt Care</p>
                 <p className='mt-0.5 leading-relaxed'>{activeCondition.redFlags}</p>
               </div>
             </div>
@@ -389,7 +389,7 @@ const CareGuide = () => {
                   {activeAgePlaybook.range} · Clinical Focus
                 </span>
                 <h3 className='font-serif-display text-2xl text-[#111C1A] mt-0.5'>
-                  {activeAgePlaybook.label} — {activeAgePlaybook.focus}
+                  {activeAgePlaybook.label}: {activeAgePlaybook.focus}
                 </h3>
               </div>
               <div className='flex flex-wrap items-center gap-2'>

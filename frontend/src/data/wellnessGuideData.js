@@ -34,7 +34,7 @@ export const DAILY_HABITS = [
       'Walking gently for 10–15 minutes right after eating lets leg muscles absorb blood glucose without sharp insulin surges.',
     actionSteps: [
       'Stand up within 15 minutes of finishing lunch and dinner.',
-      'Walk at a conversational pace indoors or outdoors — no intense sprinting needed.',
+      'Walk at a conversational pace indoors or outdoors; no intense sprinting needed.',
       'Helps both blood sugar stability and acidity/bloating reduction.',
     ],
   },
@@ -134,7 +134,7 @@ export const CONDITION_GUIDES = [
     overview:
       'Reduces arterial vessel wall strain through sodium-potassium balance, calm breathwork, and steady aerobic movement.',
     dailySchedule: [
-      'Morning Check: Measure BP at the same time before caffeine — sit quietly 5 mins, feet flat, arm supported at heart height.',
+      'Morning Check: Measure BP at the same time before caffeine; sit quietly 5 mins, feet flat, arm supported at heart height.',
       'Daytime Meals: Follow DASH ratios; flavor food with lemon, herbs, and spices instead of extra table salt.',
       'Afternoon Reset: 10 minutes of slow 6-breaths-per-minute Pranayama reduces systolic spikes.',
       'Medication Rule: Never skip BP tablets just because readings look normal; control comes from consistency.',
@@ -148,7 +148,7 @@ export const CONDITION_GUIDES = [
     yogaAndActivity:
       'Steady Zone-2 walking/cycling 30–40 min daily; avoid heavy breath-holding Valsalva straining; Yoga: Shavasana, Anulom Vilom, Bhramari.',
     redFlags:
-      'BP >= 180/120 mmHg, crushing chest tightness, sudden severe headache, numbness, or shortness of breath — seek urgent care.',
+      'BP >= 180/120 mmHg, crushing chest tightness, sudden severe headache, numbness, or shortness of breath: seek urgent care.',
   },
   {
     id: 'heart-cholesterol',
@@ -204,7 +204,7 @@ export const CONDITION_GUIDES = [
     tag: 'NEUROLOGY',
     speciality: 'Neurologist',
     overview:
-      'Stabilizes sensory threshold triggers — irregular sleep, skipped meals, glare, and dehydration — before pain cascades.',
+      'Stabilizes sensory threshold triggers (irregular sleep, skipped meals, glare, and dehydration) before pain cascades.',
     dailySchedule: [
       'Morning: Wake up within the same 30-minute window daily (even weekends) to prevent weekend migraines.',
       'Daytime: Never skip meals or water; keep hydration electrolytes handy in hot weather.',
@@ -231,7 +231,7 @@ export const CONDITION_GUIDES = [
       'Improves insulin signaling, ovulation regularity, and inflammation control through strength work and protein balance.',
     dailySchedule: [
       'Morning: Prioritize a protein-rich breakfast (20g+) instead of carb-only tea/toast.',
-      'Training: Include 3 days/week of strength/resistance workouts — muscle acts as an insulin sponge.',
+      'Training: Include 3 days/week of strength/resistance workouts (muscle acts as an insulin sponge).',
       'Daily: 8,000+ steady steps + 10 min post-meal walking.',
       'Sleep & Cycle Track: Track cycle dates consistently and protect 7.5+ hours of restorative sleep.',
     ],
@@ -280,7 +280,7 @@ export const AGE_PLAYBOOKS = [
     focus: 'Bone Density, Vision Protection & Joyful Play',
     speciality: 'Pediatricians',
     habits: [
-      'Active Play: At least 60 minutes daily of outdoor running, cycling, or sports — builds peak childhood bone mass.',
+      'Active Play: At least 60 minutes daily of outdoor running, cycling, or sports to build peak childhood bone mass.',
       'Screen Discipline: Keep recreational screens away during meals and 1 hour before bedtime; enforce outdoor light exposure for myopia prevention.',
       'Real Food Plate: Prioritize milk/curd, eggs/dal, fruits, and nuts over packaged chips or sweetened juices.',
       'Hygiene & Vaccines: Handwashing before meals, brushing twice daily, and staying on schedule with pediatric boosters.',
@@ -340,7 +340,7 @@ export const AGE_PLAYBOOKS = [
     focus: 'Balance, Fall Prevention, Protein & Hydration Cues',
     speciality: 'General physician',
     habits: [
-      'Scheduled Hydration: Thirst signals weaken after 60 — drink small glasses on a clock schedule through the afternoon.',
+      'Scheduled Hydration: Thirst signals weaken after 60, so drink small glasses on a clock schedule through the afternoon.',
       'Protein Per Meal: Include easy-to-digest protein (curd, dal, paneer, fish, eggs) at breakfast, lunch, and dinner to prevent frailty.',
       'Balance & Ankle Drills: Heel-to-toe walks and supported single-leg stands daily sharply lower fall risk.',
       'Morning Sunlight & Routine: Gentle morning mobility outdoors + well-lit walkways and organized pill boxes.',

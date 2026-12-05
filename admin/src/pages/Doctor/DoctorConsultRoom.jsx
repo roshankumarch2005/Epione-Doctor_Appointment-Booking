@@ -184,7 +184,7 @@ const DoctorConsultRoom = () => {
       window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRec) {
       return toast.info(
-        'Browser speech recognition unavailable here — use the dialogue input below to feed Live Scribe.'
+        'Browser speech recognition is unavailable here; use the dialogue input below to feed Live Scribe.'
       )
     }
 
